@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Mastery — Complete Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0d0f14; --surface:#13161e; --surface2:#1a1e29; --border:#252a38;
+  --accent:#f7c948; --accent2:#4ecca3; --accent3:#e05c7a; --accent4:#6e8efb;
+  --text:#e8eaf0; --text-muted:#7c849a; --code-bg:#0a0c10; --tag-py:#3572A5;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Sora',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+/* TOPBAR */
+.topbar{position:sticky;top:0;z-index:100;background:rgba(13,15,20,0.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:58px;gap:16px;}
+.topbar-logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1rem;letter-spacing:-0.5px;white-space:nowrap;}
+.topbar-logo span{color:var(--accent);}
+.py-badge{background:var(--tag-py);color:#fff;font-size:0.62rem;font-weight:700;padding:2px 7px;border-radius:4px;font-family:'JetBrains Mono',monospace;}
+.progress-bar-wrap{display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--text-muted);}
+.progress-bar{width:130px;height:5px;background:var(--border);border-radius:99px;overflow:hidden;}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width 0.5s ease;width:0%;}
+
+/* LAYOUT */
+.layout{display:flex;max-width:1300px;margin:0 auto;padding:28px 20px;gap:24px;}
+
+/* SIDEBAR */
+.sidebar{width:210px;flex-shrink:0;position:sticky;top:70px;height:calc(100vh - 90px);overflow-y:auto;padding-right:4px;}
+.sidebar::-webkit-scrollbar{width:3px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+.sidebar-label{font-size:0.6rem;font-weight:700;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase;margin-bottom:10px;padding-left:4px;}
+.sidebar-nav{display:flex;flex-direction:column;gap:2px;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;cursor:pointer;font-size:0.78rem;color:var(--text-muted);transition:all 0.2s;border:1px solid transparent;user-select:none;}
+.nav-item:hover{background:var(--surface2);color:var(--text);border-color:var(--border);}
+.nav-item.active{background:var(--surface2);color:var(--accent);border-color:var(--accent);font-weight:600;}
+.nav-item.done{color:var(--accent2);}
+.nav-dot{width:6px;height:6px;border-radius:50%;background:var(--border);flex-shrink:0;transition:background 0.2s;}
+.nav-item.active .nav-dot,.nav-item.done .nav-dot{background:var(--accent2);}
+
+/* MAIN */
+.main{flex:1;min-width:0;}
+.section{display:none;animation:fadeSlide 0.3s ease;}
+.section.active{display:block;}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* SECTION HEADER */
+.section-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:12px;}
+.section-num{font-size:0.65rem;font-weight:700;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase;font-family:'JetBrains Mono',monospace;margin-bottom:4px;}
+.section-title{font-size:1.6rem;font-weight:800;letter-spacing:-0.5px;line-height:1.2;}
+.section-title .hl{color:var(--accent);}
+.section-desc{color:var(--text-muted);font-size:0.87rem;line-height:1.7;margin-top:7px;max-width:580px;}
+
+/* MUST-LEARN CHECKLIST */
+.checklist-box{background:linear-gradient(135deg,rgba(110,142,251,0.07),rgba(110,142,251,0.02));border:1px solid rgba(110,142,251,0.3);border-radius:13px;padding:20px 24px;margin-bottom:22px;}
+.checklist-title{font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent4);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.checklist-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;}
+.checklist-item{display:flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--text-muted);background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:7px 10px;cursor:pointer;transition:all 0.2s;user-select:none;}
+.checklist-item:hover{border-color:var(--accent4);color:var(--text);}
+.checklist-item.checked{color:var(--accent2);border-color:rgba(78,204,163,0.4);background:rgba(78,204,163,0.05);}
+.checklist-item.checked .chk-box{background:var(--accent2);border-color:var(--accent2);}
+.checklist-item.checked .chk-box::after{content:'✓';font-size:0.6rem;color:#0d0f14;}
+.chk-box{width:16px;height:16px;border:1.5px solid var(--border);border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:22px;margin-bottom:18px;transition:border-color 0.2s;}
+.card:hover{border-color:#353a50;}
+.card-title{font-size:0.97rem;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.card-icon{width:27px;height:27px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0;background:#1e2535;}
+.card-desc{font-size:0.83rem;color:var(--text-muted);line-height:1.65;margin-bottom:14px;}
+
+/* CONCEPT LEVELS */
+.level-badge{display:inline-flex;align-items:center;gap:5px;font-size:0.62rem;font-weight:700;letter-spacing:1px;padding:3px 9px;border-radius:99px;text-transform:uppercase;margin-bottom:10px;}
+.level-basic{background:rgba(78,204,163,0.1);color:var(--accent2);border:1px solid rgba(78,204,163,0.25);}
+.level-inter{background:rgba(247,201,72,0.1);color:var(--accent);border:1px solid rgba(247,201,72,0.25);}
+.level-adv{background:rgba(224,92,122,0.1);color:var(--accent3);border:1px solid rgba(224,92,122,0.25);}
+
+/* CODE BLOCKS */
+.syntax-label{font-size:0.62rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:5px;font-family:'JetBrains Mono',monospace;}
+.syntax-label.ex{color:var(--accent2);}
+.code-block{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:12px;}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:7px 13px;background:#0f1117;border-bottom:1px solid var(--border);}
+.code-dots{display:flex;gap:5px;}
+.code-dots span{width:9px;height:9px;border-radius:50%;}
+.code-dots span:nth-child(1){background:#e05c7a;}
+.code-dots span:nth-child(2){background:#f7c948;}
+.code-dots span:nth-child(3){background:#4ecca3;}
+.code-lang{font-family:'JetBrains Mono',monospace;font-size:0.62rem;color:var(--text-muted);letter-spacing:1px;}
+.copy-btn{background:none;border:1px solid var(--border);color:var(--text-muted);font-size:0.68rem;padding:2px 9px;border-radius:5px;cursor:pointer;font-family:'Sora',sans-serif;transition:all 0.2s;}
+.copy-btn:hover,.copy-btn.copied{border-color:var(--accent2);color:var(--accent2);}
+pre{padding:14px 16px;font-family:'JetBrains Mono',monospace;font-size:0.8rem;line-height:1.75;overflow-x:auto;color:#cdd6f4;}
+.kw{color:#cba6f7;font-weight:600;} .fn{color:#89b4fa;} .st{color:#a6e3a1;} .nm{color:#fab387;} .cm{color:#585b70;font-style:italic;} .op{color:#89dceb;} .bl{color:#f38ba8;}
+
+/* BOXES */
+.tip-box{background:linear-gradient(135deg,rgba(78,204,163,0.07),rgba(78,204,163,0.02));border:1px solid rgba(78,204,163,0.2);border-radius:9px;padding:11px 15px;font-size:0.8rem;color:var(--accent2);margin-top:10px;display:flex;gap:8px;line-height:1.6;}
+.warn-box{background:linear-gradient(135deg,rgba(247,201,72,0.07),rgba(247,201,72,0.02));border:1px solid rgba(247,201,72,0.2);border-radius:9px;padding:11px 15px;font-size:0.8rem;color:var(--accent);margin-top:10px;display:flex;gap:8px;line-height:1.6;}
+.err-box{background:linear-gradient(135deg,rgba(224,92,122,0.07),rgba(224,92,122,0.02));border:1px solid rgba(224,92,122,0.2);border-radius:9px;padding:11px 15px;font-size:0.8rem;color:var(--accent3);margin-top:10px;display:flex;gap:8px;line-height:1.6;}
+.output-label{font-size:0.62rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent2);margin:10px 0 5px;font-family:'JetBrains Mono',monospace;}
+.output-block{background:#07090d;border:1px dashed #2a2f3e;border-radius:8px;padding:11px 15px;font-family:'JetBrains Mono',monospace;font-size:0.79rem;color:var(--accent2);line-height:1.7;}
+
+/* TABLES */
+.dt-table{width:100%;border-collapse:collapse;font-size:0.8rem;margin:10px 0;}
+.dt-table th{text-align:left;padding:9px 13px;background:var(--surface2);color:var(--text-muted);font-weight:600;font-size:0.7rem;letter-spacing:0.5px;border-bottom:1px solid var(--border);}
+.dt-table td{padding:9px 13px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.5;}
+.dt-table tr:last-child td{border-bottom:none;}
+.dt-table tr:hover td{background:var(--surface2);}
+.type-tag{font-family:'JetBrains Mono',monospace;font-size:0.73rem;background:var(--surface2);border:1px solid var(--border);padding:2px 7px;border-radius:4px;color:var(--accent);}
+code{font-family:'JetBrains Mono',monospace;font-size:0.77rem;background:var(--surface2);padding:1px 6px;border-radius:4px;color:var(--accent2);}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+@media(max-width:750px){.grid-2,.grid-3{grid-template-columns:1fr;}}
+
+/* DIVIDER */
+.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
+.sub-heading{font-size:0.9rem;font-weight:700;color:var(--text);margin:18px 0 10px;padding-left:2px;display:flex;align-items:center;gap:8px;}
+.sub-heading::before{content:'';width:3px;height:16px;background:var(--accent);border-radius:2px;display:inline-block;}
+
+/* MARK DONE */
+.mark-done-btn{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--border);color:var(--text-muted);padding:6px 13px;border-radius:7px;font-size:0.76rem;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif;transition:all 0.2s;white-space:nowrap;}
+.mark-done-btn:hover{border-color:var(--accent2);color:var(--accent2);}
+.mark-done-btn.done{border-color:var(--accent2);color:var(--accent2);background:rgba(78,204,163,0.07);}
+
+/* BOTTOM NAV */
+.bottom-nav{display:flex;justify-content:space-between;align-items:center;margin-top:28px;padding-top:22px;border-top:1px solid var(--border);}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 20px;border-radius:8px;font-size:0.83rem;font-weight:600;cursor:pointer;transition:all 0.2s;font-family:'Sora',sans-serif;border:none;}
+.btn-outline{background:none;border:1px solid var(--border);color:var(--text-muted);}
+.btn-outline:hover{border-color:var(--text-muted);color:var(--text);}
+.btn-primary{background:var(--accent);color:#0d0f14;}
+.btn-primary:hover{background:#ffd95e;transform:translateY(-1px);box-shadow:0 6px 20px rgba(247,201,72,0.2);}
+.btn:disabled{opacity:0.3;cursor:not-allowed;pointer-events:none;}
+
+/* INFO PILL ROWS */
+.pill-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0;}
+.pill{font-size:0.7rem;font-weight:600;padding:3px 11px;border-radius:99px;border:1px solid var(--border);color:var(--text-muted);background:var(--surface);}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* RECURSION TREE VISUAL */
+.rec-tree{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:16px;font-family:'JetBrains Mono',monospace;font-size:0.75rem;line-height:2;overflow-x:auto;}
+.rec-call{color:#89b4fa;} .rec-ret{color:#a6e3a1;} .rec-base{color:#f38ba8;font-weight:600;}
+
+/* FEATURE CARD */
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:12px 0;}
+.feature-card{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:13px;text-align:center;}
+.feature-card .fi{font-size:1.4rem;margin-bottom:6px;}
+.feature-card .ft{font-size:0.76rem;font-weight:700;margin-bottom:3px;}
+.feature-card .fd{font-size:0.7rem;color:var(--text-muted);line-height:1.4;}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <span class="py-badge">PY</span>
+    <div>Python <span>Mastery</span> — Complete Study Guide</div>
+  </div>
+  <div class="progress-bar-wrap">
+    <span>Progress</span>
+    <div class="progress-bar"><div class="progress-bar-fill" id="progressFill"></div></div>
+    <span id="progressText" style="min-width:38px;">0 / 11</span>
+  </div>
+</div>
+
+<div class="layout">
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-label">Topics</div>
+  <nav class="sidebar-nav" id="sidebarNav">
+    <a class="nav-item active" data-idx="0" onclick="goto(0)"><span class="nav-dot"></span>Basic Syntax</a>
+    <a class="nav-item" data-idx="1" onclick="goto(1)"><span class="nav-dot"></span>Variables & Data Types</a>
+    <a class="nav-item" data-idx="2" onclick="goto(2)"><span class="nav-dot"></span>Working with Strings</a>
+    <a class="nav-item" data-idx="3" onclick="goto(3)"><span class="nav-dot"></span>Conditionals</a>
+    <a class="nav-item" data-idx="4" onclick="goto(4)"><span class="nav-dot"></span>Loops</a>
+    <a class="nav-item" data-idx="5" onclick="goto(5)"><span class="nav-dot"></span>Type Casting</a>
+    <a class="nav-item" data-idx="6" onclick="goto(6)"><span class="nav-dot"></span>Exceptions</a>
+    <a class="nav-item" data-idx="7" onclick="goto(7)"><span class="nav-dot"></span>Functions</a>
+    <a class="nav-item" data-idx="8" onclick="goto(8)"><span class="nav-dot"></span>Recursion</a>
+    <a class="nav-item" data-idx="9" onclick="goto(9)"><span class="nav-dot"></span>Lists, Tuples & Sets</a>
+    <a class="nav-item" data-idx="10" onclick="goto(10)"><span class="nav-dot"></span>Dictionaries</a>
+  </nav>
+</aside>
+
+<main class="main">
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 0 — BASIC SYNTAX
+═══════════════════════════════════════════════════ -->
+<div class="section active" id="s0">
+  <div class="section-header">
+    <div>
+      <div class="section-num">Topic 01 / 11</div>
+      <div class="section-title">Basic <span class="hl">Syntax</span></div>
+      <div class="section-desc">The absolute foundation — what Python is, how it thinks, I/O functions, all operators, naming rules, and everything a complete beginner must know before writing real programs.</div>
+    </div>
+    <button class="mark-done-btn" id="done-0" onclick="markDone(0)">✓ Mark Done</button>
+  </div>
+
+  <!-- MUST-LEARN CHECKLIST -->
+  <div class="checklist-box">
+    <div class="checklist-title">📋 Must-Learn Sub-Concepts</div>
+    <div class="checklist-grid" id="cl-0"></div>
+  </div>
+
+  <!-- WHAT IS PYTHON -->
+  <div class="card" style="border-color:rgba(110,142,251,0.3);">
+    <div class="card-title"><span class="card-icon">🐍</span> What is Python?</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="card-desc">Python is a <strong style="color:var(--text)">high-level, interpreted, dynamically-typed, general-purpose</strong> programming language created by Guido van Rossum in 1991. It reads almost like plain English — making it the world's most beginner-friendly language.</div>
+    <div class="feature-grid">
+      <div class="feature-card"><div class="fi">🔤</div><div class="ft">Interpreted</div><div class="fd">Runs line-by-line, no compile step</div></div>
+      <div class="feature-card"><div class="fi">📖</div><div class="ft">Readable</div><div class="fd">Uses indentation not curly braces</div></div>
+      <div class="feature-card"><div class="fi">🔁</div><div class="ft">Dynamic</div><div class="fd">No need to declare variable types</div></div>
+      <div class="feature-card"><div class="fi">🌍</div><div class="ft">General Purpose</div><div class="fd">Web, AI/ML, data, automation</div></div>
+      <div class="feature-card"><div class="fi">📦</div><div class="ft">Huge Library</div><div class="fd">300,000+ packages on PyPI</div></div>
+    </div>
+    <div class="tip-box">💡 Python uses <strong>.py</strong> file extension. Run it with: <code>python filename.py</code> in your terminal.</div>
+  </div>
+
+  <!-- HOW PYTHON READS CODE -->
+  <div class="card">
+    <div class="card-title"><span class="card-icon">⚙️</span> How Python Reads Your Code</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="card-desc">Python reads your file <strong style="color:var(--text)">top to bottom, left to right, one line at a time</strong>. Each line is a statement. If Python hits an error on line 5, it stops — lines 6 onward never execute.</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="fn">print</span>(<span class="st">"Step 1 — runs first"</span>)
+<span class="fn">print</span>(<span class="st">"Step 2 — runs second"</span>)
+<span class="fn">print</span>(<span class="st">"Step 3 — runs third"</span>)
+<span class="cm"># If any line crashes, everything BELOW it is skipped</span></pre></div>
+    <div class="output-label">⚡ Output</div>
+    <div class="output-block">Step 1 — runs first<br>Step 2 — runs second<br>Step 3 — runs third</div>
+  </div>
+
+  <!-- COMMENTS -->
+  <div class="card">
+    <div class="card-title"><span class="card-icon">💬</span> Comments</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="card-desc">Comments are notes for humans. Python <strong style="color:var(--text)">completely ignores</strong> them when running code. Always comment your code — it's a professional habit.</div>
+    <div class="syntax-label">⬡ Syntax</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm"># Single-line comment — everything after # is ignored</span>
+
+<span class="st">"""
+Multi-line comment (docstring).
+Can span multiple lines.
+Python ignores this block entirely.
+"""</span>
+
+<span class="fn">print</span>(<span class="st">"Hello"</span>)  <span class="cm"># inline comment — after code on same line</span></pre></div>
+    <div class="warn-box">⚠️ There is no true block-comment in Python. The <code>"""..."""</code> trick works because it's a string literal that's never assigned — Python just evaluates and discards it.</div>
+  </div>
+
+  <!-- PRINT FUNCTION -->
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🖨️</span> The print() Function — Output</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="card-desc"><code>print()</code> is Python's built-in function to display output on the screen (console). It is the very first thing every Python developer learns.</div>
+    <div class="syntax-label">⬡ Syntax</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="fn">print</span>(value1, value2, ..., sep<span class="op">=</span><span class="st">" "</span>, end<span class="op">=</span><span class="st">"\n"</span>)
+<span class="cm"># sep  → what goes between values (default: single space)</span>
+<span class="cm"># end  → what prints at the very end (default: newline)</span></pre></div>
+    <div class="syntax-label ex">▶ All print() Uses</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="fn">print</span>(<span class="st">"Hello, World!"</span>)                    <span class="cm"># basic string</span>
+<span class="fn">print</span>(<span class="nm">42</span>)                                 <span class="cm"># number</span>
+<span class="fn">print</span>(<span class="st">"Name:"</span>, <span class="st">"Alice"</span>, <span class="st">"Age:"</span>, <span class="nm">21</span>)      <span class="cm"># multiple values</span>
+<span class="fn">print</span>(<span class="st">"2024"</span>, <span class="st">"01"</span>, <span class="st">"15"</span>, sep<span class="op">=</span><span class="st">"-"</span>)       <span class="cm"># custom separator</span>
+<span class="fn">print</span>(<span class="st">"Hello"</span>, end<span class="op">=</span><span class="st">" "</span>); <span class="fn">print</span>(<span class="st">"World"</span>)   <span class="cm"># no newline at end</span>
+<span class="fn">print</span>()                                    <span class="cm"># blank line</span>
+<span class="fn">print</span>(<span class="st">"Score:"</span>, <span class="nm">95</span>, sep<span class="op">=</span><span class="st">""</span>)              <span class="cm"># no space separator</span></pre></div>
+    <div class="output-label">⚡ Output</div>
+    <div class="output-block">Hello, World!<br>42<br>Name: Alice Age: 21<br>2024-01-15<br>Hello World<br><br>Score:95</div>
+  </div>
+
+  <!-- INPUT FUNCTION -->
+  <div class="card">
+    <div class="card-title"><span class="card-icon">⌨️</span> The input() Function — User Input</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="card-desc"><code>input()</code> pauses the program and waits for the user to type something and press Enter. It <strong style="color:var(--text)">ALWAYS returns a string</strong> — no matter what the user types.</div>
+    <div class="syntax-label">⬡ Syntax</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>variable <span class="op">=</span> <span class="fn">input</span>(<span class="st">"Prompt to show user: "</span>)
+
+<span class="cm"># For numbers, ALWAYS convert:</span>
+age  <span class="op">=</span> <span class="fn">int</span>(<span class="fn">input</span>(<span class="st">"Enter age: "</span>))     <span class="cm"># to integer</span>
+temp <span class="op">=</span> <span class="fn">float</span>(<span class="fn">input</span>(<span class="st">"Enter temp: "</span>))   <span class="cm"># to decimal</span></pre></div>
+    <div class="syntax-label ex">▶ Example</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>name <span class="op">=</span> <span class="fn">input</span>(<span class="st">"Enter your name: "</span>)
+age  <span class="op">=</span> <span class="fn">int</span>(<span class="fn">input</span>(<span class="st">"Enter your age : "</span>))
+
+<span class="fn">print</span>(<span class="kw">f</span><span class="st">"Hello, {name}!"</span>)
+<span class="fn">print</span>(<span class="kw">f</span><span class="st">"Next year you will be {age + <span class="nm">1</span>}."</span>)</pre></div>
+    <div class="output-label">⚡ Output (user types "Alice" then "20")</div>
+    <div class="output-block">Enter your name: Alice<br>Enter your age : 20<br>Hello, Alice!<br>Next year you will be 21.</div>
+    <div class="warn-box">⚠️ <code>input()</code> always returns a <strong>str</strong>. Doing math on it without converting will cause a <code>TypeError</code>. Always wrap: <code>int(input(...))</code> or <code>float(input(...))</code>.</div>
+  </div>
+
+  <!-- INDENTATION -->
+  <div class="card">
+    <div class="card-title"><span class="card-icon">📐</span> Indentation — Python's Golden Rule</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="card-desc">Python uses <strong style="color:var(--text)">whitespace (spaces) at the start of a line</strong> to define code blocks. This is not optional — it is enforced by the language. 4 spaces = 1 level of indentation.</div>
+    <div class="grid-2" style="margin-top:12px;">
+      <div>
+        <div style="font-size:0.72rem;font-weight:700;color:var(--accent2);margin-bottom:6px;">✅ CORRECT</div>
+        <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">if</span> <span class="nm">10</span> <span class="op">></span> <span class="nm">5</span>:
+    <span class="fn">print</span>(<span class="st">"Inside block"</span>)  <span class="cm"># 4 spaces</span>
+    <span class="fn">print</span>(<span class="st">"Still inside"</span>)   <span class="cm"># 4 spaces</span>
+<span class="fn">print</span>(<span class="st">"Outside block"</span>)     <span class="cm"># 0 spaces</span></pre></div>
+      </div>
+      <div>
+        <div style="font-size:0.72rem;font-weight:700;color:var(--accent3);margin-bottom:6px;">❌ WRONG — IndentationError</div>
+        <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">if</span> <span class="nm">10</span> <span class="op">></span> <span class="nm">5</span>:
+    <span class="fn">print</span>(<span class="st">"4 spaces"</span>)    <span class="cm"># ok</span>
+  <span class="fn">print</span>(<span class="st">"2 spaces"</span>)     <span class="cm"># ← ERROR!</span></pre></div>
+      </div>
+    </div>
+    <div class="tip-box">💡 Tab key in VS Code inserts exactly 4 spaces. Never mix tabs and spaces — Python 3 disallows it and will raise a <code>TabError</code>.</div>
+  </div>
+
+  <!-- ARITHMETIC OPERATORS -->
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🔢</span> Arithmetic Operators</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <table class="dt-table">
+      <tr><th>Op</th><th>Name</th><th>Example</th><th>Result</th><th>Notes</th></tr>
+      <tr><td><code>+</code></td><td>Addition</td><td><code>10 + 3</code></td><td>13</td><td>Also joins strings</td></tr>
+      <tr><td><code>-</code></td><td>Subtraction</td><td><code>10 - 3</code></td><td>7</td><td></td></tr>
+      <tr><td><code>*</code></td><td>Multiplication</td><td><code>10 * 3</code></td><td>30</td><td>Also repeats strings</td></tr>
+      <tr><td><code>/</code></td><td>True Division</td><td><code>10 / 3</code></td><td>3.333…</td><td>Always returns float</td></tr>
+      <tr><td><code>//</code></td><td>Floor Division</td><td><code>10 // 3</code></td><td>3</td><td>Drops decimal, rounds down</td></tr>
+      <tr><td><code>%</code></td><td>Modulo</td><td><code>10 % 3</code></td><td>1</td><td>Remainder after division</td></tr>
+      <tr><td><code>**</code></td><td>Exponent</td><td><code>2 ** 8</code></td><td>256</td><td>Power / exponentiation</td></tr>
+    </table>
+    <div class="code-block" style="margin-top:12px;"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>a, b <span class="op">=</span> <span class="nm">17</span>, <span class="nm">5</span>
+<span class="fn">print</span>(a <span class="op">+</span> b)    <span class="cm"># 22</span>
+<span class="fn">print</span>(a <span class="op">-</span> b)    <span class="cm"># 12</span>
+<span class="fn">print</span>(a <span class="op">*</span> b)    <span class="cm"># 85</span>
+<span class="fn">print</span>(a <span class="op">/</span> b)    <span class="cm"># 3.4  (always float)</span>
+<span class="fn">print</span>(a <span class="op">//</span> b)   <span class="cm"># 3    (floor — drops .4)</span>
+<span class="fn">print</span>(a <span class="op">%</span> b)    <span class="cm"># 2    (17 = 5×3 + 2)</span>
+<span class="fn">print</span>(<span class="nm">2</span> <span class="op">**</span> <span class="nm">10</span>)  <span class="cm"># 1024</span>
+<span class="fn">print</span>(<span class="st">"ha"</span> <span class="op">*</span> <span class="nm">3</span>) <span class="cm"># hahaha  (string repeat)</span></pre></div>
+    <div class="tip-box">💡 <strong>Operator Precedence</strong> (PEMDAS): <code>**</code> first, then <code>* / // %</code>, then <code>+ -</code>. Use parentheses <code>()</code> to force your own order.</div>
+  </div>
+
+  <!-- COMPARISON OPERATORS -->
+  <div class="card">
+    <div class="card-title"><span class="card-icon">⚖️</span> Comparison Operators</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="card-desc">Compare two values. <strong style="color:var(--text)">Always return True or False</strong>. These are the backbone of all decision-making in Python.</div>
+    <table class="dt-table">
+      <tr><th>Op</th><th>Meaning</th><th>Example</th><th>Result</th></tr>
+      <tr><td><code>==</code></td><td>Equal to</td><td><code>5 == 5</code></td><td>True</td></tr>
+      <tr><td><code>!=</code></td><td>Not equal to</td><td><code>5 != 3</code></td><td>True</td></tr>
+      <tr><td><code>&gt;</code></td><td>Greater than</td><td><code>7 &gt; 3</code></td><td>True</td></tr>
+      <tr><td><code>&lt;</code></td><td>Less than</td><td><code>3 &lt; 7</code></td><td>True</td></tr>
+      <tr><td><code>&gt;=</code></td><td>Greater than or equal</td><td><code>5 &gt;= 5</code></td><td>True</td></tr>
+      <tr><td><code>&lt;=</code></td><td>Less than or equal</td><td><code>4 &lt;= 3</code></td><td>False</td></tr>
+    </table>
+    <div class="code-block" style="margin-top:12px;"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>x <span class="op">=</span> <span class="nm">10</span>
+<span class="fn">print</span>(x <span class="op">==</span> <span class="nm">10</span>)   <span class="cm"># True</span>
+<span class="fn">print</span>(x <span class="op">!=</span> <span class="nm">5</span>)    <span class="cm"># True</span>
+<span class="fn">print</span>(x <span class="op">></span> <span class="nm">15</span>)    <span class="cm"># False</span>
+<span class="fn">print</span>(x <span class="op"><=</span> <span class="nm">10</span>)   <span class="cm"># True</span>
+
+<span class="cm"># Chained comparisons — very Pythonic!</span>
+<span class="fn">print</span>(<span class="nm">1</span> <span class="op"><</span> x <span class="op"><</span> <span class="nm">100</span>) <span class="cm"># True — is x between 1 and 100?</span></pre></div>
+    <div class="warn-box">⚠️ <code>=</code> is assignment. <code>==</code> is comparison. Never confuse them — <code>if x = 5:</code> is a SyntaxError.</div>
+  </div>
+
+  <!-- LOGICAL OPERATORS -->
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🧠</span> Logical Operators</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="card-desc">Combine multiple conditions. Always return <code>True</code> or <code>False</code>.</div>
+    <table class="dt-table">
+      <tr><th>Op</th><th>Meaning</th><th>Returns True when…</th></tr>
+      <tr><td><code>and</code></td><td>Both conditions must be True</td><td><code>True and True</code> → True</td></tr>
+      <tr><td><code>or</code></td><td>At least one must be True</td><td><code>False or True</code> → True</td></tr>
+      <tr><td><code>not</code></td><td>Flips the boolean</td><td><code>not False</code> → True</td></tr>
+    </table>
+    <div class="code-block" style="margin-top:12px;"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>age    <span class="op">=</span> <span class="nm">20</span>
+has_id <span class="op">=</span> <span class="bl">True</span>
+
+<span class="fn">print</span>(age <span class="op">>=</span> <span class="nm">18</span> <span class="kw">and</span> has_id)     <span class="cm"># True — both conditions met</span>
+<span class="fn">print</span>(age <span class="op"><</span> <span class="nm">18</span> <span class="kw">or</span> has_id)       <span class="cm"># True — at least one met</span>
+<span class="fn">print</span>(<span class="kw">not</span> has_id)                <span class="cm"># False — flipped</span>
+
+<span class="cm"># Short-circuit: Python stops as soon as result is clear</span>
+<span class="cm"># In (A and B): if A is False, B is never checked</span>
+<span class="cm"># In (A or B) : if A is True,  B is never checked</span></pre></div>
+  </div>
+
+  <!-- ASSIGNMENT OPERATORS -->
+  <div class="card">
+    <div class="card-title"><span class="card-icon">📌</span> Assignment Operators</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="card-desc">Shorthand for updating a variable. Instead of <code>x = x + 5</code>, write <code>x += 5</code>.</div>
+    <table class="dt-table">
+      <tr><th>Op</th><th>Full form</th><th>Example</th><th>Result (x starts as 10)</th></tr>
+      <tr><td><code>+=</code></td><td><code>x = x + n</code></td><td><code>x += 5</code></td><td>15</td></tr>
+      <tr><td><code>-=</code></td><td><code>x = x - n</code></td><td><code>x -= 3</code></td><td>7</td></tr>
+      <tr><td><code>*=</code></td><td><code>x = x * n</code></td><td><code>x *= 2</code></td><td>20</td></tr>
+      <tr><td><code>/=</code></td><td><code>x = x / n</code></td><td><code>x /= 4</code></td><td>2.5</td></tr>
+      <tr><td><code>//=</code></td><td><code>x = x // n</code></td><td><code>x //= 3</code></td><td>3</td></tr>
+      <tr><td><code>**=</code></td><td><code>x = x ** n</code></td><td><code>x **= 2</code></td><td>100</td></tr>
+      <tr><td><code>%=</code></td><td><code>x = x % n</code></td><td><code>x %= 3</code></td><td>1</td></tr>
+    </table>
+  </div>
+
+  <!-- KEYWORDS -->
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🔑</span> Python Keywords</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="card-desc">Reserved words Python has claimed. You <strong style="color:var(--text)">cannot use these as variable names</strong>.</div>
+    <div class="pill-row">
+      <span class="pill">False</span><span class="pill">True</span><span class="pill">None</span><span class="pill">and</span><span class="pill">or</span><span class="pill">not</span><span class="pill">if</span><span class="pill">elif</span><span class="pill">else</span><span class="pill">for</span><span class="pill">while</span><span class="pill">break</span><span class="pill">continue</span><span class="pill">pass</span><span class="pill">def</span><span class="pill">return</span><span class="pill">lambda</span><span class="pill">class</span><span class="pill">import</span><span class="pill">from</span><span class="pill">as</span><span class="pill">try</span><span class="pill">except</span><span class="pill">finally</span><span class="pill">raise</span><span class="pill">in</span><span class="pill">is</span><span class="pill">del</span><span class="pill">global</span><span class="pill">nonlocal</span><span class="pill">with</span><span class="pill">yield</span><span class="pill">assert</span><span class="pill">async</span><span class="pill">await</span>
+    </div>
+  </div>
+
+  <!-- NAMING + MULTIPLE ASSIGNMENT -->
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🏷️</span> Naming Rules & Multiple Assignment</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="grid-2">
+      <div>
+        <div style="font-size:0.72rem;font-weight:700;color:var(--accent2);margin-bottom:6px;">✅ Valid Names</div>
+        <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>name <span class="op">=</span> <span class="st">"Alice"</span>
+my_age <span class="op">=</span> <span class="nm">25</span>
+_score <span class="op">=</span> <span class="nm">99</span>
+value2 <span class="op">=</span> <span class="nm">10</span>
+total_amount <span class="op">=</span> <span class="nm">500</span>  <span class="cm"># snake_case ✅</span></pre></div>
+      </div>
+      <div>
+        <div style="font-size:0.72rem;font-weight:700;color:var(--accent3);margin-bottom:6px;">❌ Invalid Names</div>
+        <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="nm">2name</span>  <span class="cm"># ❌ starts with digit</span>
+my-age <span class="cm"># ❌ hyphen not allowed</span>
+<span class="kw">if</span>     <span class="cm"># ❌ keyword</span>
+my age <span class="cm"># ❌ space not allowed</span></pre></div>
+      </div>
+    </div>
+    <div class="code-block" style="margin-top:12px;"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm"># Same value to multiple variables</span>
+x <span class="op">=</span> y <span class="op">=</span> z <span class="op">=</span> <span class="nm">0</span>
+
+<span class="cm"># Different values in one line</span>
+a, b, c <span class="op">=</span> <span class="nm">10</span>, <span class="nm">20</span>, <span class="nm">30</span>
+
+<span class="cm"># Swap without temp variable</span>
+a, b <span class="op">=</span> b, a
+<span class="fn">print</span>(a, b)   <span class="cm"># 20 10</span></pre></div>
+  </div>
+
+  <!-- ESCAPE CHARACTERS -->
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🔀</span> Escape Characters & f-Strings</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <table class="dt-table">
+      <tr><th>Escape</th><th>Meaning</th><th>Example Output</th></tr>
+      <tr><td><code>\n</code></td><td>New line</td><td>Moves to next line</td></tr>
+      <tr><td><code>\t</code></td><td>Tab</td><td>Inserts tab space</td></tr>
+      <tr><td><code>\\</code></td><td>Backslash</td><td><code>\</code></td></tr>
+      <tr><td><code>\'</code></td><td>Single quote</td><td><code>'</code> inside string</td></tr>
+      <tr><td><code>\"</code></td><td>Double quote</td><td><code>"</code> inside string</td></tr>
+    </table>
+    <div class="code-block" style="margin-top:12px;"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="fn">print</span>(<span class="st">"Line1\nLine2\nLine3"</span>)       <span class="cm"># newlines</span>
+<span class="fn">print</span>(<span class="st">"Name:\tAlice"</span>)             <span class="cm"># tab</span>
+<span class="fn">print</span>(<span class="st">r"C:\new\folder"</span>)           <span class="cm"># raw string — ignores \n</span>
+
+<span class="cm"># f-string: embed ANY expression in {}</span>
+name  <span class="op">=</span> <span class="st">"Alice"</span>
+score <span class="op">=</span> <span class="nm">95</span>
+<span class="fn">print</span>(<span class="kw">f</span><span class="st">"Hi {name}, you scored {score}/100"</span>)
+<span class="fn">print</span>(<span class="kw">f</span><span class="st">"Double: {score * <span class="nm">2</span>}"</span>)          <span class="cm"># math inside {}</span>
+<span class="fn">print</span>(<span class="kw">f</span><span class="st">"Upper: {name.upper()}"</span>)        <span class="cm"># method call inside {}</span></pre></div>
+    <div class="output-label">⚡ Output</div>
+    <div class="output-block">Line1<br>Line2<br>Line3<br>Name:&nbsp;&nbsp;&nbsp;Alice<br>C:\new\folder<br>Hi Alice, you scored 95/100<br>Double: 190<br>Upper: ALICE</div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn btn-outline" disabled>← Previous</button>
+    <button class="btn btn-primary" onclick="goto(1)">Next: Variables & Data Types →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 1 — VARIABLES & DATA TYPES
+═══════════════════════════════════════════════════ -->
+<div class="section" id="s1">
+  <div class="section-header">
+    <div>
+      <div class="section-num">Topic 02 / 11</div>
+      <div class="section-title">Variables & <span class="hl">Data Types</span></div>
+      <div class="section-desc">Variables are named containers that store data. Python is dynamically typed — the type is inferred at runtime. Mastering this topic is essential to everything else.</div>
+    </div>
+    <button class="mark-done-btn" id="done-1" onclick="markDone(1)">✓ Mark Done</button>
+  </div>
+  <div class="checklist-box"><div class="checklist-title">📋 Must-Learn Sub-Concepts</div><div class="checklist-grid" id="cl-1"></div></div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">📦</span> What is a Variable?</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="card-desc">A variable is a <strong style="color:var(--text)">named label that points to a value stored in memory</strong>. Think of it as a labelled box. The label is the name; the contents are the value.</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>name  <span class="op">=</span> <span class="st">"Alice"</span>   <span class="cm"># str</span>
+age   <span class="op">=</span> <span class="nm">25</span>        <span class="cm"># int</span>
+score <span class="op">=</span> <span class="nm">98.5</span>      <span class="cm"># float</span>
+pass_ <span class="op">=</span> <span class="bl">True</span>      <span class="cm"># bool</span>
+data  <span class="op">=</span> <span class="bl">None</span>      <span class="cm"># NoneType (no value)</span>
+
+<span class="cm"># Check type</span>
+<span class="fn">print</span>(<span class="fn">type</span>(name))   <span class="cm"># &lt;class 'str'&gt;</span>
+<span class="fn">print</span>(<span class="fn">type</span>(age))    <span class="cm"># &lt;class 'int'&gt;</span>
+<span class="fn">print</span>(<span class="fn">type</span>(score))  <span class="cm"># &lt;class 'float'&gt;</span>
+<span class="fn">print</span>(<span class="fn">type</span>(pass_))  <span class="cm"># &lt;class 'bool'&gt;</span>
+<span class="fn">print</span>(<span class="fn">type</span>(data))   <span class="cm"># &lt;class 'NoneType'&gt;</span></pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🗂️</span> Core Data Types Reference</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <table class="dt-table">
+      <tr><th>Type</th><th>Keyword</th><th>Example</th><th>Description</th></tr>
+      <tr><td><span class="type-tag">str</span></td><td><code>str</code></td><td><code>"Hello"</code>, <code>'Hi'</code></td><td>Text — any characters in quotes</td></tr>
+      <tr><td><span class="type-tag">int</span></td><td><code>int</code></td><td><code>42</code>, <code>-7</code>, <code>0</code></td><td>Whole numbers, unlimited size</td></tr>
+      <tr><td><span class="type-tag">float</span></td><td><code>float</code></td><td><code>3.14</code>, <code>-0.5</code></td><td>Decimal numbers (64-bit)</td></tr>
+      <tr><td><span class="type-tag">bool</span></td><td><code>bool</code></td><td><code>True</code>, <code>False</code></td><td>Boolean — only two values</td></tr>
+      <tr><td><span class="type-tag">NoneType</span></td><td><code>None</code></td><td><code>None</code></td><td>Represents "no value" / null</td></tr>
+      <tr><td><span class="type-tag">complex</span></td><td><code>complex</code></td><td><code>3 + 4j</code></td><td>Complex numbers (real + imaginary)</td></tr>
+    </table>
+    <div class="warn-box">⚠️ <code>True</code> and <code>False</code> must be capitalized. <code>true</code> gives a <code>NameError</code>. In Python, <code>True == 1</code> and <code>False == 0</code>.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🔄</span> Dynamic Typing</div>
+    <span class="level-badge level-inter">◆ Intermediate</span>
+    <div class="card-desc">In Python, the <strong style="color:var(--text)">same variable can hold different types</strong> at different points. The type is attached to the value, not the variable name.</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>x <span class="op">=</span> <span class="nm">10</span>
+<span class="fn">print</span>(<span class="fn">type</span>(x))   <span class="cm"># &lt;class 'int'&gt;</span>
+
+x <span class="op">=</span> <span class="st">"hello"</span>
+<span class="fn">print</span>(<span class="fn">type</span>(x))   <span class="cm"># &lt;class 'str'&gt;  — type changed!</span>
+
+x <span class="op">=</span> <span class="nm">3.14</span>
+<span class="fn">print</span>(<span class="fn">type</span>(x))   <span class="cm"># &lt;class 'float'&gt;</span></pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🔍</span> Checking Type & Identity</div>
+    <span class="level-badge level-inter">◆ Intermediate</span>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>x <span class="op">=</span> <span class="nm">42</span>
+
+<span class="cm"># type() — get the type</span>
+<span class="fn">print</span>(<span class="fn">type</span>(x))                 <span class="cm"># &lt;class 'int'&gt;</span>
+
+<span class="cm"># isinstance() — check if a type (preferred way)</span>
+<span class="fn">print</span>(<span class="fn">isinstance</span>(x, <span class="fn">int</span>))      <span class="cm"># True</span>
+<span class="fn">print</span>(<span class="fn">isinstance</span>(x, (<span class="fn">int</span>, <span class="fn">float</span>)))  <span class="cm"># True — check multiple</span>
+
+<span class="cm"># id() — memory address of variable</span>
+<span class="fn">print</span>(<span class="fn">id</span>(x))                   <span class="cm"># e.g. 9789152</span>
+
+<span class="cm"># is — checks if same object in memory (not same value)</span>
+a <span class="op">=</span> <span class="bl">None</span>
+<span class="fn">print</span>(a <span class="kw">is</span> <span class="bl">None</span>)               <span class="cm"># True  ← correct way to check None</span>
+<span class="fn">print</span>(a <span class="op">==</span> <span class="bl">None</span>)               <span class="cm"># True  ← works but not preferred</span></pre></div>
+    <div class="tip-box">💡 Always use <code>is None</code> (not <code>== None</code>) to check for <code>None</code>. It's faster and more Pythonic.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">💡</span> Truthy & Falsy Values</div>
+    <span class="level-badge level-inter">◆ Intermediate</span>
+    <div class="card-desc">Every value in Python has an implicit boolean meaning. This lets you write cleaner conditions.</div>
+    <div class="grid-2">
+      <div>
+        <div style="font-size:0.72rem;font-weight:700;color:var(--accent3);margin-bottom:8px;">🔴 Falsy (evaluates to False)</div>
+        <div class="pill-row"><span class="pill">False</span><span class="pill">None</span><span class="pill">0</span><span class="pill">0.0</span><span class="pill">""</span><span class="pill">[]</span><span class="pill">{}</span><span class="pill">()</span><span class="pill">set()</span></div>
+      </div>
+      <div>
+        <div style="font-size:0.72rem;font-weight:700;color:var(--accent2);margin-bottom:8px;">🟢 Truthy (evaluates to True)</div>
+        <div class="pill-row"><span class="pill">True</span><span class="pill">Any non-zero number</span><span class="pill">Non-empty string</span><span class="pill">Non-empty list/dict</span></div>
+      </div>
+    </div>
+    <div class="code-block" style="margin-top:12px;"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">if</span> <span class="st">""</span>:
+    <span class="fn">print</span>(<span class="st">"empty string"</span>)   <span class="cm"># never runs</span>
+<span class="kw">if</span> <span class="st">"hello"</span>:
+    <span class="fn">print</span>(<span class="st">"non-empty"</span>)      <span class="cm"># runs!</span>
+<span class="kw">if</span> <span class="nm">0</span>:
+    <span class="fn">print</span>(<span class="st">"zero"</span>)           <span class="cm"># never runs</span>
+<span class="kw">if</span> <span class="nm">42</span>:
+    <span class="fn">print</span>(<span class="st">"non-zero"</span>)       <span class="cm"># runs!</span></pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🌐</span> Global vs Local Variables</div>
+    <span class="level-badge level-adv">★ Advanced</span>
+    <div class="card-desc">Variables defined <strong style="color:var(--text)">inside a function</strong> are local. Variables defined <strong style="color:var(--text)">outside</strong> are global. Use the <code>global</code> keyword to modify a global variable from inside a function.</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>count <span class="op">=</span> <span class="nm">0</span>   <span class="cm"># global variable</span>
+
+<span class="kw">def</span> <span class="fn">increment</span>():
+    <span class="kw">global</span> count      <span class="cm"># tell Python to use the global one</span>
+    count <span class="op">+=</span> <span class="nm">1</span>
+
+<span class="fn">increment</span>()
+<span class="fn">increment</span>()
+<span class="fn">print</span>(count)   <span class="cm"># 2</span>
+
+<span class="kw">def</span> <span class="fn">show</span>():
+    local_var <span class="op">=</span> <span class="st">"only inside"</span>   <span class="cm"># local</span>
+    <span class="fn">print</span>(local_var)
+
+<span class="fn">show</span>()
+<span class="cm"># print(local_var)  ← NameError: not accessible outside!</span></pre></div>
+    <div class="warn-box">⚠️ Avoid overusing <code>global</code> — it makes code hard to debug. Prefer passing variables as function arguments instead.</div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn btn-outline" onclick="goto(0)">← Basic Syntax</button>
+    <button class="btn btn-primary" onclick="goto(2)">Next: Strings →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 2 — STRINGS
+═══════════════════════════════════════════════════ -->
+<div class="section" id="s2">
+  <div class="section-header">
+    <div>
+      <div class="section-num">Topic 03 / 11</div>
+      <div class="section-title">Working with <span class="hl">Strings</span></div>
+      <div class="section-desc">Strings are sequences of characters. Python has one of the richest string toolkits of any language — slicing, formatting, 40+ methods, and more.</div>
+    </div>
+    <button class="mark-done-btn" id="done-2" onclick="markDone(2)">✓ Mark Done</button>
+  </div>
+  <div class="checklist-box"><div class="checklist-title">📋 Must-Learn Sub-Concepts</div><div class="checklist-grid" id="cl-2"></div></div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">📝</span> Creating Strings — All 4 Ways</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>s1 <span class="op">=</span> <span class="st">'Single quotes'</span>
+s2 <span class="op">=</span> <span class="st">"Double quotes"</span>
+s3 <span class="op">=</span> <span class="st">"""Triple double — multi-line
+spans multiple lines"""</span>
+s4 <span class="op">=</span> <span class="st">'''Triple single — also multi-line'''</span>
+
+<span class="cm"># String with quotes inside</span>
+s5 <span class="op">=</span> <span class="st">"She said 'hello'"</span>     <span class="cm"># single inside double — no escape needed</span>
+s6 <span class="op">=</span> <span class="st">'He said "hi"'</span>         <span class="cm"># double inside single</span>
+s7 <span class="op">=</span> <span class="st">"It's a \"test\""</span>      <span class="cm"># escape with backslash</span>
+
+<span class="cm"># Empty string</span>
+empty <span class="op">=</span> <span class="st">""</span>
+<span class="fn">print</span>(<span class="fn">len</span>(empty))   <span class="cm"># 0</span></pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">✂️</span> String Indexing & Slicing</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="card-desc">Strings are <strong style="color:var(--text)">indexed sequences</strong>. Each character has a position starting from 0. Negative indices count from the end.</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>s <span class="op">=</span> <span class="st">"Python"</span>
+<span class="cm">#   P  y  t  h  o  n</span>
+<span class="cm">#   0  1  2  3  4  5   (positive index)</span>
+<span class="cm">#  -6 -5 -4 -3 -2 -1   (negative index)</span>
+
+<span class="fn">print</span>(s[<span class="nm">0</span>])       <span class="cm"># P    — first char</span>
+<span class="fn">print</span>(s[<span class="nm">-1</span>])      <span class="cm"># n    — last char</span>
+<span class="fn">print</span>(s[<span class="nm">2</span>])       <span class="cm"># t</span>
+
+<span class="cm"># Slicing: s[start : stop : step]  (stop is EXCLUDED)</span>
+<span class="fn">print</span>(s[<span class="nm">0</span>:<span class="nm">3</span>])     <span class="cm"># Pyt  — chars 0,1,2</span>
+<span class="fn">print</span>(s[<span class="nm">2</span>:])      <span class="cm"># thon — from index 2 to end</span>
+<span class="fn">print</span>(s[:<span class="nm">4</span>])      <span class="cm"># Pyth — from start to index 3</span>
+<span class="fn">print</span>(s[:<span class="nm">:</span><span class="nm">2</span>])     <span class="cm"># Pto  — every 2nd character</span>
+<span class="fn">print</span>(s[::<span class="op">-</span><span class="nm">1</span>])    <span class="cm"># nohtyP — reversed!</span></pre></div>
+    <div class="tip-box">💡 Strings are <strong>immutable</strong> — you can't change a character with <code>s[0] = "X"</code>. You must create a new string.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🔧</span> Essential String Methods</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>s <span class="op">=</span> <span class="st">"  Hello, Python World!  "</span>
+
+<span class="cm"># Case methods</span>
+<span class="fn">print</span>(s.<span class="fn">upper</span>())           <span class="cm"># HELLO, PYTHON WORLD!</span>
+<span class="fn">print</span>(s.<span class="fn">lower</span>())           <span class="cm"># hello, python world!</span>
+<span class="fn">print</span>(s.<span class="fn">title</span>())           <span class="cm"># Hello, Python World!</span>
+<span class="fn">print</span>(s.<span class="fn">capitalize</span>())      <span class="cm"># First word capitalized only</span>
+<span class="fn">print</span>(s.<span class="fn">swapcase</span>())        <span class="cm"># Swaps upper↔lower</span>
+
+<span class="cm"># Whitespace</span>
+<span class="fn">print</span>(s.<span class="fn">strip</span>())           <span class="cm"># removes leading + trailing spaces</span>
+<span class="fn">print</span>(s.<span class="fn">lstrip</span>())          <span class="cm"># removes leading spaces only</span>
+<span class="fn">print</span>(s.<span class="fn">rstrip</span>())          <span class="cm"># removes trailing spaces only</span>
+
+<span class="cm"># Search</span>
+<span class="fn">print</span>(s.<span class="fn">find</span>(<span class="st">"Python"</span>))    <span class="cm"># 8  — index of first occurrence (-1 if not found)</span>
+<span class="fn">print</span>(s.<span class="fn">count</span>(<span class="st">"l"</span>))        <span class="cm"># 3  — count occurrences</span>
+<span class="fn">print</span>(s.<span class="fn">startswith</span>(<span class="st">"  H"</span>)) <span class="cm"># True</span>
+<span class="fn">print</span>(s.<span class="fn">endswith</span>(<span class="st">"!  "</span>))  <span class="cm"># True</span>
+
+<span class="cm"># Modify</span>
+<span class="fn">print</span>(s.<span class="fn">replace</span>(<span class="st">"Python"</span>, <span class="st">"Java"</span>))   <span class="cm"># swap words</span>
+<span class="fn">print</span>(s.<span class="fn">strip</span>().<span class="fn">split</span>(<span class="st">","</span>))          <span class="cm"># ['Hello', ' Python World!']</span></pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🎨</span> String Formatting — All 3 Ways</div>
+    <span class="level-badge level-inter">◆ Intermediate</span>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>name, score <span class="op">=</span> <span class="st">"Alice"</span>, <span class="nm">95.678</span>
+
+<span class="cm"># 1. f-string (Python 3.6+) — RECOMMENDED</span>
+<span class="fn">print</span>(<span class="kw">f</span><span class="st">"Name: {name}, Score: {score:.2f}"</span>)  <span class="cm"># 2 decimal places</span>
+
+<span class="cm"># 2. .format() method</span>
+<span class="fn">print</span>(<span class="st">"Name: {}, Score: {:.2f}"</span>.<span class="fn">format</span>(name, score))
+
+<span class="cm"># 3. % formatting (old style — avoid)</span>
+<span class="fn">print</span>(<span class="st">"Name: %s, Score: %.2f"</span> <span class="op">%</span> (name, score))
+
+<span class="cm"># f-string formatting tricks</span>
+pi <span class="op">=</span> <span class="nm">3.14159</span>
+<span class="fn">print</span>(<span class="kw">f</span><span class="st">"{pi:.3f}"</span>)          <span class="cm"># 3.142  — 3 decimal places</span>
+<span class="fn">print</span>(<span class="kw">f</span><span class="st">"{<span class="nm">1000000</span>:,}"</span>)       <span class="cm"># 1,000,000 — thousands separator</span>
+<span class="fn">print</span>(<span class="kw">f</span><span class="st">"{score:&gt;10.2f}"</span>)    <span class="cm"># right-align in 10-char field</span>
+<span class="fn">print</span>(<span class="kw">f</span><span class="st">"{<span class="st">'hi'</span>:^10}"</span>)        <span class="cm"># center in 10-char field</span></pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🔗</span> String Operations & Checking</div>
+    <span class="level-badge level-inter">◆ Intermediate</span>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm"># Concatenation and repetition</span>
+s <span class="op">=</span> <span class="st">"Hello"</span> <span class="op">+</span> <span class="st">" "</span> <span class="op">+</span> <span class="st">"World"</span>   <span class="cm"># "Hello World"</span>
+s <span class="op">=</span> <span class="st">"Ha"</span> <span class="op">*</span> <span class="nm">3</span>                   <span class="cm"># "HaHaHa"</span>
+
+<span class="cm"># Membership</span>
+<span class="fn">print</span>(<span class="st">"Py"</span> <span class="kw">in</span> <span class="st">"Python"</span>)        <span class="cm"># True</span>
+<span class="fn">print</span>(<span class="st">"java"</span> <span class="kw">not in</span> <span class="st">"Python"</span>) <span class="cm"># True</span>
+
+<span class="cm"># Checking content</span>
+<span class="fn">print</span>(<span class="st">"abc123"</span>.<span class="fn">isalnum</span>())   <span class="cm"># True  — only letters+digits</span>
+<span class="fn">print</span>(<span class="st">"hello"</span>.<span class="fn">isalpha</span>())    <span class="cm"># True  — only letters</span>
+<span class="fn">print</span>(<span class="st">"12345"</span>.<span class="fn">isdigit</span>())    <span class="cm"># True  — only digits</span>
+<span class="fn">print</span>(<span class="st">"  "</span>.<span class="fn">isspace</span>())       <span class="cm"># True  — only whitespace</span>
+<span class="fn">print</span>(<span class="st">"Hello"</span>.<span class="fn">islower</span>())    <span class="cm"># False — has uppercase</span>
+
+<span class="cm"># Join — opposite of split</span>
+words <span class="op">=</span> [<span class="st">"Python"</span>, <span class="st">"is"</span>, <span class="st">"great"</span>]
+<span class="fn">print</span>(<span class="st">" "</span>.<span class="fn">join</span>(words))       <span class="cm"># "Python is great"</span>
+<span class="fn">print</span>(<span class="st">"-"</span>.<span class="fn">join</span>(words))       <span class="cm"># "Python-is-great"</span></pre></div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn btn-outline" onclick="goto(1)">← Variables</button>
+    <button class="btn btn-primary" onclick="goto(3)">Next: Conditionals →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 3 — CONDITIONALS
+═══════════════════════════════════════════════════ -->
+<div class="section" id="s3">
+  <div class="section-header">
+    <div>
+      <div class="section-num">Topic 04 / 11</div>
+      <div class="section-title"><span class="hl">Conditionals</span></div>
+      <div class="section-desc">Make decisions in code. Python evaluates conditions top to bottom and runs the first block that is True. Everything from basic if/else to match-case.</div>
+    </div>
+    <button class="mark-done-btn" id="done-3" onclick="markDone(3)">✓ Mark Done</button>
+  </div>
+  <div class="checklist-box"><div class="checklist-title">📋 Must-Learn Sub-Concepts</div><div class="checklist-grid" id="cl-3"></div></div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🔀</span> if / elif / else</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="syntax-label">⬡ Syntax</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">if</span> condition1:
+    <span class="cm"># runs if condition1 is True</span>
+<span class="kw">elif</span> condition2:
+    <span class="cm"># runs if condition1 False AND condition2 True</span>
+<span class="kw">elif</span> condition3:
+    <span class="cm"># can have as many elif as needed</span>
+<span class="kw">else</span>:
+    <span class="cm"># runs if ALL above conditions are False</span></pre></div>
+    <div class="syntax-label ex">▶ Example</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>score <span class="op">=</span> <span class="nm">78</span>
+
+<span class="kw">if</span> score <span class="op">>=</span> <span class="nm">90</span>:
+    <span class="fn">print</span>(<span class="st">"Grade: A — Excellent!"</span>)
+<span class="kw">elif</span> score <span class="op">>=</span> <span class="nm">75</span>:
+    <span class="fn">print</span>(<span class="st">"Grade: B — Good"</span>)
+<span class="kw">elif</span> score <span class="op">>=</span> <span class="nm">60</span>:
+    <span class="fn">print</span>(<span class="st">"Grade: C — Average"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">"Grade: F — Fail"</span>)</pre></div>
+    <div class="output-label">⚡ Output</div>
+    <div class="output-block">Grade: B — Good</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">⚡</span> Ternary Operator (One-liner if)</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="syntax-label">⬡ Syntax</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>result <span class="op">=</span> value_if_true <span class="kw">if</span> condition <span class="kw">else</span> value_if_false</pre></div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>age    <span class="op">=</span> <span class="nm">20</span>
+status <span class="op">=</span> <span class="st">"Adult"</span> <span class="kw">if</span> age <span class="op">>=</span> <span class="nm">18</span> <span class="kw">else</span> <span class="st">"Minor"</span>
+<span class="fn">print</span>(status)   <span class="cm"># Adult</span>
+
+<span class="cm"># Nested ternary (use sparingly)</span>
+grade <span class="op">=</span> <span class="st">"A"</span> <span class="kw">if</span> score <span class="op">>=</span> <span class="nm">90</span> <span class="kw">else</span> (<span class="st">"B"</span> <span class="kw">if</span> score <span class="op">>=</span> <span class="nm">75</span> <span class="kw">else</span> <span class="st">"C"</span>)</pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🧩</span> Nested Conditions & Compound Conditions</div>
+    <span class="level-badge level-inter">◆ Intermediate</span>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm"># Nested if</span>
+age    <span class="op">=</span> <span class="nm">22</span>
+salary <span class="op">=</span> <span class="nm">50000</span>
+
+<span class="kw">if</span> age <span class="op">>=</span> <span class="nm">18</span>:
+    <span class="kw">if</span> salary <span class="op">>=</span> <span class="nm">30000</span>:
+        <span class="fn">print</span>(<span class="st">"Eligible for loan"</span>)
+    <span class="kw">else</span>:
+        <span class="fn">print</span>(<span class="st">"Low income"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">"Too young"</span>)
+
+<span class="cm"># Compound condition (better way)</span>
+<span class="kw">if</span> age <span class="op">>=</span> <span class="nm">18</span> <span class="kw">and</span> salary <span class="op">>=</span> <span class="nm">30000</span>:
+    <span class="fn">print</span>(<span class="st">"Eligible for loan"</span>)
+
+<span class="cm"># in operator for multiple value check</span>
+day <span class="op">=</span> <span class="st">"Saturday"</span>
+<span class="kw">if</span> day <span class="kw">in</span> [<span class="st">"Saturday"</span>, <span class="st">"Sunday"</span>]:
+    <span class="fn">print</span>(<span class="st">"Weekend!"</span>)</pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🎯</span> match-case (Python 3.10+)</div>
+    <span class="level-badge level-adv">★ Advanced</span>
+    <div class="card-desc">Python's modern switch-statement equivalent. Much cleaner than many elif chains when matching exact values.</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>command <span class="op">=</span> <span class="st">"quit"</span>
+
+<span class="kw">match</span> command:
+    <span class="kw">case</span> <span class="st">"start"</span>:
+        <span class="fn">print</span>(<span class="st">"Starting..."</span>)
+    <span class="kw">case</span> <span class="st">"stop"</span>:
+        <span class="fn">print</span>(<span class="st">"Stopping..."</span>)
+    <span class="kw">case</span> <span class="st">"quit"</span> | <span class="st">"exit"</span>:    <span class="cm"># multiple values with |</span>
+        <span class="fn">print</span>(<span class="st">"Quitting..."</span>)
+    <span class="kw">case</span> _:                   <span class="cm"># default (wildcard)</span>
+        <span class="fn">print</span>(<span class="st">"Unknown command"</span>)</pre></div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn btn-outline" onclick="goto(2)">← Strings</button>
+    <button class="btn btn-primary" onclick="goto(4)">Next: Loops →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 4 — LOOPS
+═══════════════════════════════════════════════════ -->
+<div class="section" id="s4">
+  <div class="section-header">
+    <div>
+      <div class="section-num">Topic 05 / 11</div>
+      <div class="section-title"><span class="hl">Loops</span></div>
+      <div class="section-desc">Repeat actions efficiently. Covers for loops, while loops, loop control, nested loops, comprehensions, and every loop tool Python provides.</div>
+    </div>
+    <button class="mark-done-btn" id="done-4" onclick="markDone(4)">✓ Mark Done</button>
+  </div>
+  <div class="checklist-box"><div class="checklist-title">📋 Must-Learn Sub-Concepts</div><div class="checklist-grid" id="cl-4"></div></div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🔁</span> for Loop — Iterate Sequences</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="syntax-label">⬡ Syntax</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">for</span> variable <span class="kw">in</span> iterable:
+    <span class="cm"># body — runs for each item</span></pre></div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm"># Loop over range</span>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">5</span>):          <span class="cm"># 0,1,2,3,4</span>
+    <span class="fn">print</span>(i, end<span class="op">=</span><span class="st">" "</span>)
+<span class="fn">print</span>()
+
+<span class="cm"># range(start, stop, step)</span>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">1</span>, <span class="nm">10</span>, <span class="nm">2</span>):  <span class="cm"># 1,3,5,7,9</span>
+    <span class="fn">print</span>(i, end<span class="op">=</span><span class="st">" "</span>)
+<span class="fn">print</span>()
+
+<span class="cm"># Loop over list</span>
+fruits <span class="op">=</span> [<span class="st">"apple"</span>, <span class="st">"banana"</span>, <span class="st">"cherry"</span>]
+<span class="kw">for</span> fruit <span class="kw">in</span> fruits:
+    <span class="fn">print</span>(fruit)
+
+<span class="cm"># Loop over string (char by char)</span>
+<span class="kw">for</span> ch <span class="kw">in</span> <span class="st">"Python"</span>:
+    <span class="fn">print</span>(ch, end<span class="op">=</span><span class="st">" "</span>)</pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🔄</span> while Loop — Condition-Based</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="syntax-label">⬡ Syntax</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">while</span> condition:
+    <span class="cm"># runs as long as condition is True</span></pre></div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>count <span class="op">=</span> <span class="nm">1</span>
+<span class="kw">while</span> count <span class="op"><=</span> <span class="nm">5</span>:
+    <span class="fn">print</span>(<span class="kw">f</span><span class="st">"Count: {count}"</span>)
+    count <span class="op">+=</span> <span class="nm">1</span>
+
+<span class="cm"># Input validation loop</span>
+<span class="kw">while</span> <span class="bl">True</span>:
+    num <span class="op">=</span> <span class="fn">int</span>(<span class="fn">input</span>(<span class="st">"Enter positive number: "</span>))
+    <span class="kw">if</span> num <span class="op">></span> <span class="nm">0</span>:
+        <span class="kw">break</span>
+    <span class="fn">print</span>(<span class="st">"Try again!"</span>)
+<span class="fn">print</span>(<span class="kw">f</span><span class="st">"Got: {num}"</span>)</pre></div>
+    <div class="warn-box">⚠️ Always make sure the loop condition eventually becomes False — otherwise you get an infinite loop that freezes your program. Use <code>Ctrl+C</code> to stop it.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🛑</span> Loop Control — break, continue, pass</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <table class="dt-table">
+      <tr><th>Keyword</th><th>Effect</th></tr>
+      <tr><td><code>break</code></td><td>Exit the loop immediately</td></tr>
+      <tr><td><code>continue</code></td><td>Skip current iteration, go to next</td></tr>
+      <tr><td><code>pass</code></td><td>Do nothing — placeholder</td></tr>
+    </table>
+    <div class="code-block" style="margin-top:12px;"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">10</span>):
+    <span class="kw">if</span> i <span class="op">==</span> <span class="nm">3</span>: <span class="kw">continue</span>    <span class="cm"># skip 3</span>
+    <span class="kw">if</span> i <span class="op">==</span> <span class="nm">7</span>: <span class="kw">break</span>       <span class="cm"># stop at 7</span>
+    <span class="fn">print</span>(i, end<span class="op">=</span><span class="st">" "</span>)
+<span class="cm"># Output: 0 1 2 4 5 6</span>
+
+<span class="cm"># else clause on loops — runs if loop completed normally (no break)</span>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">5</span>):
+    <span class="fn">print</span>(i)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">"Loop finished!"</span>)  <span class="cm"># always runs when no break</span></pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🔧</span> enumerate(), zip(), reversed()</div>
+    <span class="level-badge level-inter">◆ Intermediate</span>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>fruits <span class="op">=</span> [<span class="st">"apple"</span>, <span class="st">"banana"</span>, <span class="st">"cherry"</span>]
+
+<span class="cm"># enumerate() — get index + value together</span>
+<span class="kw">for</span> i, fruit <span class="kw">in</span> <span class="fn">enumerate</span>(fruits):
+    <span class="fn">print</span>(<span class="kw">f</span><span class="st">"{i}: {fruit}"</span>)
+
+<span class="cm"># zip() — loop over two lists together</span>
+prices <span class="op">=</span> [<span class="nm">1.5</span>, <span class="nm">0.75</span>, <span class="nm">2.0</span>]
+<span class="kw">for</span> fruit, price <span class="kw">in</span> <span class="fn">zip</span>(fruits, prices):
+    <span class="fn">print</span>(<span class="kw">f</span><span class="st">"{fruit}: ${price}"</span>)
+
+<span class="cm"># reversed() — loop backwards</span>
+<span class="kw">for</span> fruit <span class="kw">in</span> <span class="fn">reversed</span>(fruits):
+    <span class="fn">print</span>(fruit)</pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">📋</span> List Comprehension</div>
+    <span class="level-badge level-inter">◆ Intermediate</span>
+    <div class="card-desc">A concise, Pythonic way to create lists with a single line. Faster and cleaner than a regular loop.</div>
+    <div class="syntax-label">⬡ Syntax</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>[expression <span class="kw">for</span> item <span class="kw">in</span> iterable <span class="kw">if</span> condition]</pre></div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm"># Squares of 0-9</span>
+squares <span class="op">=</span> [x<span class="op">**</span><span class="nm">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">10</span>)]
+<span class="fn">print</span>(squares)    <span class="cm"># [0,1,4,9,16,25,36,49,64,81]</span>
+
+<span class="cm"># With condition — even numbers only</span>
+evens <span class="op">=</span> [x <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">20</span>) <span class="kw">if</span> x <span class="op">%</span> <span class="nm">2</span> <span class="op">==</span> <span class="nm">0</span>]
+<span class="fn">print</span>(evens)      <span class="cm"># [0,2,4,6,8,10,12,14,16,18]</span>
+
+<span class="cm"># Uppercase all strings</span>
+words  <span class="op">=</span> [<span class="st">"hello"</span>, <span class="st">"world"</span>]
+upper  <span class="op">=</span> [w.<span class="fn">upper</span>() <span class="kw">for</span> w <span class="kw">in</span> words]
+<span class="fn">print</span>(upper)      <span class="cm"># ['HELLO', 'WORLD']</span></pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🔲</span> Nested Loops & Nested Comprehension</div>
+    <span class="level-badge level-adv">★ Advanced</span>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm"># Multiplication table</span>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">1</span>, <span class="nm">4</span>):
+    <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">1</span>, <span class="nm">4</span>):
+        <span class="fn">print</span>(<span class="kw">f</span><span class="st">"{i}×{j}={i*j}"</span>, end<span class="op">=</span><span class="st">"  "</span>)
+    <span class="fn">print</span>()
+
+<span class="cm"># Flatten a 2D list with comprehension</span>
+matrix  <span class="op">=</span> [[<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>],[<span class="nm">4</span>,<span class="nm">5</span>,<span class="nm">6</span>],[<span class="nm">7</span>,<span class="nm">8</span>,<span class="nm">9</span>]]
+flat    <span class="op">=</span> [num <span class="kw">for</span> row <span class="kw">in</span> matrix <span class="kw">for</span> num <span class="kw">in</span> row]
+<span class="fn">print</span>(flat)  <span class="cm"># [1,2,3,4,5,6,7,8,9]</span></pre></div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn btn-outline" onclick="goto(3)">← Conditionals</button>
+    <button class="btn btn-primary" onclick="goto(5)">Next: Type Casting →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 5 — TYPE CASTING
+═══════════════════════════════════════════════════ -->
+<div class="section" id="s5">
+  <div class="section-header">
+    <div>
+      <div class="section-num">Topic 06 / 11</div>
+      <div class="section-title">Type <span class="hl">Casting</span></div>
+      <div class="section-desc">Convert values between data types. Essential when reading user input, mixing data types in calculations, and preparing data for output.</div>
+    </div>
+    <button class="mark-done-btn" id="done-5" onclick="markDone(5)">✓ Mark Done</button>
+  </div>
+  <div class="checklist-box"><div class="checklist-title">📋 Must-Learn Sub-Concepts</div><div class="checklist-grid" id="cl-5"></div></div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🔄</span> Implicit vs Explicit Conversion</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm"># Implicit — Python auto-converts</span>
+x <span class="op">=</span> <span class="nm">5</span> <span class="op">+</span> <span class="nm">2.0</span>       <span class="cm"># int + float → float</span>
+<span class="fn">print</span>(x, <span class="fn">type</span>(x)) <span class="cm"># 7.0  &lt;class 'float'&gt;</span>
+
+y <span class="op">=</span> <span class="bl">True</span> <span class="op">+</span> <span class="nm">10</span>     <span class="cm"># bool + int → int (True=1)</span>
+<span class="fn">print</span>(y)           <span class="cm"># 11</span>
+
+<span class="cm"># Explicit — you convert manually</span>
+<span class="fn">print</span>(<span class="fn">int</span>(<span class="nm">3.9</span>))   <span class="cm"># 3    ← truncates (does NOT round)</span>
+<span class="fn">print</span>(<span class="fn">float</span>(<span class="nm">5</span>))   <span class="cm"># 5.0</span>
+<span class="fn">print</span>(<span class="fn">str</span>(<span class="nm">100</span>))   <span class="cm"># "100"</span>
+<span class="fn">print</span>(<span class="fn">bool</span>(<span class="nm">0</span>))    <span class="cm"># False</span>
+<span class="fn">print</span>(<span class="fn">bool</span>(<span class="st">""</span>))   <span class="cm"># False</span>
+<span class="fn">print</span>(<span class="fn">bool</span>(<span class="nm">42</span>))   <span class="cm"># True</span></pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">📊</span> Conversion Reference Table</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <table class="dt-table">
+      <tr><th>From → To</th><th>Function</th><th>Example</th><th>Result</th><th>Watch out for</th></tr>
+      <tr><td>str → int</td><td><code>int()</code></td><td><code>int("42")</code></td><td>42</td><td>Must be a whole number string</td></tr>
+      <tr><td>str → float</td><td><code>float()</code></td><td><code>float("3.14")</code></td><td>3.14</td><td>—</td></tr>
+      <tr><td>float → int</td><td><code>int()</code></td><td><code>int(9.99)</code></td><td>9</td><td>Truncates, doesn't round</td></tr>
+      <tr><td>int → float</td><td><code>float()</code></td><td><code>float(5)</code></td><td>5.0</td><td>—</td></tr>
+      <tr><td>int → str</td><td><code>str()</code></td><td><code>str(42)</code></td><td>"42"</td><td>—</td></tr>
+      <tr><td>str → list</td><td><code>list()</code></td><td><code>list("abc")</code></td><td>['a','b','c']</td><td>Splits into chars</td></tr>
+      <tr><td>list → tuple</td><td><code>tuple()</code></td><td><code>tuple([1,2])</code></td><td>(1, 2)</td><td>—</td></tr>
+      <tr><td>list → set</td><td><code>set()</code></td><td><code>set([1,1,2])</code></td><td>{1, 2}</td><td>Removes duplicates</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">⚠️</span> Common Conversion Errors</div>
+    <span class="level-badge level-inter">◆ Intermediate</span>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm"># ❌ These raise ValueError</span>
+<span class="fn">int</span>(<span class="st">"hello"</span>)        <span class="cm"># can't convert word to int</span>
+<span class="fn">int</span>(<span class="st">"3.14"</span>)         <span class="cm"># can't directly convert decimal string to int</span>
+<span class="fn">float</span>(<span class="st">"abc"</span>)        <span class="cm"># can't convert text to float</span>
+
+<span class="cm"># ✅ Fix for "3.14" → int: convert via float first</span>
+result <span class="op">=</span> <span class="fn">int</span>(<span class="fn">float</span>(<span class="st">"3.14"</span>))   <span class="cm"># → 3  ✅</span>
+
+<span class="cm"># ✅ Safe conversion with try-except</span>
+user_input <span class="op">=</span> <span class="st">"abc"</span>
+<span class="kw">try</span>:
+    num <span class="op">=</span> <span class="fn">int</span>(user_input)
+<span class="kw">except</span> <span class="fn">ValueError</span>:
+    <span class="fn">print</span>(<span class="kw">f</span><span class="st">"'{user_input}' is not a valid integer"</span>)
+
+<span class="cm"># Number base conversions</span>
+<span class="fn">print</span>(<span class="fn">int</span>(<span class="st">"1010"</span>, <span class="nm">2</span>))   <span class="cm"># 10  — binary string to int</span>
+<span class="fn">print</span>(<span class="fn">int</span>(<span class="st">"FF"</span>, <span class="nm">16</span>))     <span class="cm"># 255 — hex string to int</span>
+<span class="fn">print</span>(<span class="fn">bin</span>(<span class="nm">10</span>))           <span class="cm"># '0b1010' — int to binary string</span>
+<span class="fn">print</span>(<span class="fn">hex</span>(<span class="nm">255</span>))          <span class="cm"># '0xff'   — int to hex string</span></pre></div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn btn-outline" onclick="goto(4)">← Loops</button>
+    <button class="btn btn-primary" onclick="goto(6)">Next: Exceptions →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 6 — EXCEPTIONS
+═══════════════════════════════════════════════════ -->
+<div class="section" id="s6">
+  <div class="section-header">
+    <div>
+      <div class="section-num">Topic 07 / 11</div>
+      <div class="section-title"><span class="hl">Exceptions</span></div>
+      <div class="section-desc">Handle runtime errors gracefully so your program doesn't crash. From basic try/except to raising custom exceptions — full error handling mastery.</div>
+    </div>
+    <button class="mark-done-btn" id="done-6" onclick="markDone(6)">✓ Mark Done</button>
+  </div>
+  <div class="checklist-box"><div class="checklist-title">📋 Must-Learn Sub-Concepts</div><div class="checklist-grid" id="cl-6"></div></div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🛡️</span> try / except / else / finally</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="syntax-label">⬡ Syntax</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">try</span>:
+    <span class="cm"># code that MIGHT raise an error</span>
+<span class="kw">except</span> ExceptionType1:
+    <span class="cm"># handles ExceptionType1</span>
+<span class="kw">except</span> ExceptionType2 <span class="kw">as</span> e:
+    <span class="cm"># handles ExceptionType2, e = error object</span>
+<span class="kw">except</span> (Type3, Type4):
+    <span class="cm"># handles multiple types</span>
+<span class="kw">except</span>:
+    <span class="cm"># catch-all (use sparingly!)</span>
+<span class="kw">else</span>:
+    <span class="cm"># runs ONLY if no error occurred</span>
+<span class="kw">finally</span>:
+    <span class="cm"># ALWAYS runs — error or not (cleanup code goes here)</span></pre></div>
+    <div class="syntax-label ex">▶ Example</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">try</span>:
+    num    <span class="op">=</span> <span class="fn">int</span>(<span class="fn">input</span>(<span class="st">"Enter a number: "</span>))
+    result <span class="op">=</span> <span class="nm">100</span> <span class="op">/</span> num
+<span class="kw">except</span> <span class="fn">ValueError</span>:
+    <span class="fn">print</span>(<span class="st">"Not a valid number!"</span>)
+<span class="kw">except</span> <span class="fn">ZeroDivisionError</span>:
+    <span class="fn">print</span>(<span class="st">"Cannot divide by zero!"</span>)
+<span class="kw">except</span> <span class="fn">Exception</span> <span class="kw">as</span> e:
+    <span class="fn">print</span>(<span class="kw">f</span><span class="st">"Unexpected error: {e}"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="kw">f</span><span class="st">"Result: {result:.2f}"</span>)  <span class="cm"># only if no error</span>
+<span class="kw">finally</span>:
+    <span class="fn">print</span>(<span class="st">"Done — always runs."</span>)</pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">📋</span> Common Built-in Exceptions</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <table class="dt-table">
+      <tr><th>Exception</th><th>Cause</th><th>Example</th></tr>
+      <tr><td><span class="type-tag">ValueError</span></td><td>Right type, wrong value</td><td><code>int("abc")</code></td></tr>
+      <tr><td><span class="type-tag">TypeError</span></td><td>Wrong type in operation</td><td><code>"a" + 1</code></td></tr>
+      <tr><td><span class="type-tag">ZeroDivisionError</span></td><td>Divide by zero</td><td><code>5 / 0</code></td></tr>
+      <tr><td><span class="type-tag">IndexError</span></td><td>List index out of range</td><td><code>[1,2][5]</code></td></tr>
+      <tr><td><span class="type-tag">KeyError</span></td><td>Dict key not found</td><td><code>{"a":1}["b"]</code></td></tr>
+      <tr><td><span class="type-tag">AttributeError</span></td><td>Object lacks attribute</td><td><code>(5).upper()</code></td></tr>
+      <tr><td><span class="type-tag">NameError</span></td><td>Variable not defined</td><td><code>print(xyz)</code></td></tr>
+      <tr><td><span class="type-tag">FileNotFoundError</span></td><td>File doesn't exist</td><td><code>open("x.txt")</code></td></tr>
+      <tr><td><span class="type-tag">RecursionError</span></td><td>Max recursion depth exceeded</td><td>Infinite recursion</td></tr>
+      <tr><td><span class="type-tag">OverflowError</span></td><td>Number too large for float</td><td>Huge float calc</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🚨</span> Raising Exceptions</div>
+    <span class="level-badge level-inter">◆ Intermediate</span>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm"># raise — trigger an exception yourself</span>
+<span class="kw">def</span> <span class="fn">set_age</span>(age):
+    <span class="kw">if</span> <span class="kw">not</span> <span class="fn">isinstance</span>(age, <span class="fn">int</span>):
+        <span class="kw">raise</span> <span class="fn">TypeError</span>(<span class="st">"Age must be an integer"</span>)
+    <span class="kw">if</span> age <span class="op"><</span> <span class="nm">0</span> <span class="kw">or</span> age <span class="op">></span> <span class="nm">150</span>:
+        <span class="kw">raise</span> <span class="fn">ValueError</span>(<span class="kw">f</span><span class="st">"Age {age} is out of range (0-150)"</span>)
+    <span class="kw">return</span> age
+
+<span class="kw">try</span>:
+    <span class="fn">set_age</span>(<span class="op">-</span><span class="nm">5</span>)
+<span class="kw">except</span> <span class="fn">ValueError</span> <span class="kw">as</span> e:
+    <span class="fn">print</span>(<span class="kw">f</span><span class="st">"Error: {e}"</span>)   <span class="cm"># Error: Age -5 is out of range (0-150)</span></pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🏗️</span> Custom Exceptions</div>
+    <span class="level-badge level-adv">★ Advanced</span>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm"># Create your own exception by inheriting from Exception</span>
+<span class="kw">class</span> <span class="fn">InsufficientFundsError</span>(<span class="fn">Exception</span>):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, balance, amount):
+        self.balance <span class="op">=</span> balance
+        self.amount  <span class="op">=</span> amount
+        <span class="fn">super</span>().<span class="fn">__init__</span>(<span class="kw">f</span><span class="st">"Need ${amount}, only have ${balance}"</span>)
+
+<span class="kw">def</span> <span class="fn">withdraw</span>(balance, amount):
+    <span class="kw">if</span> amount <span class="op">></span> balance:
+        <span class="kw">raise</span> <span class="fn">InsufficientFundsError</span>(balance, amount)
+    <span class="kw">return</span> balance <span class="op">-</span> amount
+
+<span class="kw">try</span>:
+    <span class="fn">withdraw</span>(<span class="nm">100</span>, <span class="nm">250</span>)
+<span class="kw">except</span> <span class="fn">InsufficientFundsError</span> <span class="kw">as</span> e:
+    <span class="fn">print</span>(<span class="kw">f</span><span class="st">"Transaction failed: {e}"</span>)</pre></div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn btn-outline" onclick="goto(5)">← Type Casting</button>
+    <button class="btn btn-primary" onclick="goto(7)">Next: Functions →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 7 — FUNCTIONS
+═══════════════════════════════════════════════════ -->
+<div class="section" id="s7">
+  <div class="section-header">
+    <div>
+      <div class="section-num">Topic 08 / 11</div>
+      <div class="section-title">Functions & <span class="hl">Built-ins</span></div>
+      <div class="section-desc">Functions are reusable named blocks of code. From basic def to *args, **kwargs, lambdas, decorators, and all built-in functions.</div>
+    </div>
+    <button class="mark-done-btn" id="done-7" onclick="markDone(7)">✓ Mark Done</button>
+  </div>
+  <div class="checklist-box"><div class="checklist-title">📋 Must-Learn Sub-Concepts</div><div class="checklist-grid" id="cl-7"></div></div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">⚙️</span> Defining & Calling Functions</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="syntax-label">⬡ Syntax</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">def</span> <span class="fn">function_name</span>(param1, param2):
+    <span class="st">"""Docstring: describe what this function does."""</span>
+    <span class="cm"># function body</span>
+    <span class="kw">return</span> result   <span class="cm"># optional — omit for void functions</span></pre></div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">def</span> <span class="fn">greet</span>(name):
+    <span class="st">"""Return a greeting for the given name."""</span>
+    <span class="kw">return</span> <span class="kw">f</span><span class="st">"Hello, {name}!"</span>
+
+<span class="kw">def</span> <span class="fn">add</span>(a, b):
+    <span class="kw">return</span> a <span class="op">+</span> b
+
+msg <span class="op">=</span> <span class="fn">greet</span>(<span class="st">"Alice"</span>)         <span class="cm"># call with argument</span>
+<span class="fn">print</span>(msg)                     <span class="cm"># Hello, Alice!</span>
+<span class="fn">print</span>(<span class="fn">add</span>(<span class="nm">10</span>, <span class="nm">20</span>))            <span class="cm"># 30</span>
+<span class="fn">print</span>(<span class="fn">greet</span>.<span class="fn">__doc__</span>)          <span class="cm"># Return a greeting for the given name.</span></pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🎛️</span> Default, Keyword & Multiple Return</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm"># Default parameter</span>
+<span class="kw">def</span> <span class="fn">greet</span>(name, greeting<span class="op">=</span><span class="st">"Hello"</span>):
+    <span class="kw">return</span> <span class="kw">f</span><span class="st">"{greeting}, {name}!"</span>
+
+<span class="fn">print</span>(<span class="fn">greet</span>(<span class="st">"Alice"</span>))            <span class="cm"># Hello, Alice!  (default)</span>
+<span class="fn">print</span>(<span class="fn">greet</span>(<span class="st">"Bob"</span>, <span class="st">"Hi"</span>))        <span class="cm"># Hi, Bob!</span>
+<span class="fn">print</span>(<span class="fn">greet</span>(greeting<span class="op">=</span><span class="st">"Hey"</span>, name<span class="op">=</span><span class="st">"Carol"</span>))  <span class="cm"># keyword args</span>
+
+<span class="cm"># Return multiple values (returns a tuple)</span>
+<span class="kw">def</span> <span class="fn">min_max</span>(numbers):
+    <span class="kw">return</span> <span class="fn">min</span>(numbers), <span class="fn">max</span>(numbers)
+
+lo, hi <span class="op">=</span> <span class="fn">min_max</span>([<span class="nm">3</span>, <span class="nm">1</span>, <span class="nm">4</span>, <span class="nm">9</span>, <span class="nm">2</span>])
+<span class="fn">print</span>(lo, hi)   <span class="cm"># 1 9</span></pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">📦</span> *args and **kwargs</div>
+    <span class="level-badge level-inter">◆ Intermediate</span>
+    <div class="card-desc"><code>*args</code> collects extra positional args as a tuple. <code>**kwargs</code> collects extra keyword args as a dict. Use when the number of arguments is unknown.</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm"># *args — variable positional arguments</span>
+<span class="kw">def</span> <span class="fn">total</span>(<span class="op">*</span>numbers):
+    <span class="kw">return</span> <span class="fn">sum</span>(numbers)
+
+<span class="fn">print</span>(<span class="fn">total</span>(<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>))          <span class="cm"># 6</span>
+<span class="fn">print</span>(<span class="fn">total</span>(<span class="nm">10</span>, <span class="nm">20</span>, <span class="nm">30</span>, <span class="nm">40</span>))  <span class="cm"># 100</span>
+
+<span class="cm"># **kwargs — variable keyword arguments</span>
+<span class="kw">def</span> <span class="fn">profile</span>(<span class="op">**</span>details):
+    <span class="kw">for</span> key, val <span class="kw">in</span> details.<span class="fn">items</span>():
+        <span class="fn">print</span>(<span class="kw">f</span><span class="st">"  {key}: {val}"</span>)
+
+<span class="fn">profile</span>(name<span class="op">=</span><span class="st">"Alice"</span>, age<span class="op">=</span><span class="nm">25</span>, city<span class="op">=</span><span class="st">"NYC"</span>)
+<span class="cm"># name: Alice  age: 25  city: NYC</span>
+
+<span class="cm"># Combining all parameter types</span>
+<span class="kw">def</span> <span class="fn">demo</span>(a, b, <span class="op">*</span>args, key<span class="op">=</span><span class="st">"default"</span>, <span class="op">**</span>kwargs):
+    <span class="fn">print</span>(a, b, args, key, kwargs)</pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">⚡</span> Lambda Functions</div>
+    <span class="level-badge level-inter">◆ Intermediate</span>
+    <div class="card-desc">Anonymous one-liner functions. No <code>def</code>, no <code>return</code> keyword. Best for short throwaway functions.</div>
+    <div class="syntax-label">⬡ Syntax</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">lambda</span> param1, param2: expression</pre></div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>square   <span class="op">=</span> <span class="kw">lambda</span> x: x <span class="op">**</span> <span class="nm">2</span>
+add      <span class="op">=</span> <span class="kw">lambda</span> a, b: a <span class="op">+</span> b
+is_even  <span class="op">=</span> <span class="kw">lambda</span> n: n <span class="op">%</span> <span class="nm">2</span> <span class="op">==</span> <span class="nm">0</span>
+
+<span class="fn">print</span>(square(<span class="nm">5</span>))           <span class="cm"># 25</span>
+<span class="fn">print</span>(add(<span class="nm">3</span>, <span class="nm">7</span>))            <span class="cm"># 10</span>
+<span class="fn">print</span>(is_even(<span class="nm">4</span>))          <span class="cm"># True</span>
+
+<span class="cm"># With sorted/map/filter</span>
+names  <span class="op">=</span> [<span class="st">"Charlie"</span>, <span class="st">"Alice"</span>, <span class="st">"Bob"</span>]
+sorted_names <span class="op">=</span> <span class="fn">sorted</span>(names, key<span class="op">=</span><span class="kw">lambda</span> n: <span class="fn">len</span>(n))
+<span class="fn">print</span>(sorted_names)         <span class="cm"># ['Bob', 'Alice', 'Charlie']</span>
+
+nums <span class="op">=</span> [<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>, <span class="nm">4</span>, <span class="nm">5</span>]
+<span class="fn">print</span>(<span class="fn">list</span>(<span class="fn">map</span>(<span class="kw">lambda</span> x: x<span class="op">**</span><span class="nm">2</span>, nums)))       <span class="cm"># [1,4,9,16,25]</span>
+<span class="fn">print</span>(<span class="fn">list</span>(<span class="fn">filter</span>(<span class="kw">lambda</span> x: x<span class="op">%</span><span class="nm">2</span><span class="op">==</span><span class="nm">0</span>, nums))) <span class="cm"># [2,4]</span></pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">📚</span> Useful Built-in Functions</div>
+    <span class="level-badge level-inter">◆ Intermediate</span>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>nums <span class="op">=</span> [<span class="nm">3</span>, <span class="nm">1</span>, <span class="nm">4</span>, <span class="nm">1</span>, <span class="nm">5</span>, <span class="nm">9</span>, <span class="nm">2</span>]
+
+<span class="fn">print</span>(<span class="fn">len</span>(nums))          <span class="cm"># 7 — length</span>
+<span class="fn">print</span>(<span class="fn">sum</span>(nums))          <span class="cm"># 25 — total</span>
+<span class="fn">print</span>(<span class="fn">min</span>(nums))          <span class="cm"># 1</span>
+<span class="fn">print</span>(<span class="fn">max</span>(nums))          <span class="cm"># 9</span>
+<span class="fn">print</span>(<span class="fn">sorted</span>(nums))      <span class="cm"># [1,1,2,3,4,5,9]</span>
+<span class="fn">print</span>(<span class="fn">sorted</span>(nums, reverse<span class="op">=</span><span class="bl">True</span>))  <span class="cm"># descending</span>
+<span class="fn">print</span>(<span class="fn">list</span>(<span class="fn">reversed</span>(nums)))        <span class="cm"># reversed order</span>
+<span class="fn">print</span>(<span class="fn">abs</span>(<span class="op">-</span><span class="nm">7</span>))            <span class="cm"># 7 — absolute value</span>
+<span class="fn">print</span>(<span class="fn">round</span>(<span class="nm">3.7</span>))        <span class="cm"># 4</span>
+<span class="fn">print</span>(<span class="fn">round</span>(<span class="nm">3.14159</span>, <span class="nm">2</span>)) <span class="cm"># 3.14</span>
+<span class="fn">print</span>(<span class="fn">pow</span>(<span class="nm">2</span>, <span class="nm">10</span>))         <span class="cm"># 1024 (same as 2**10)</span>
+<span class="fn">print</span>(<span class="fn">any</span>([<span class="bl">False</span>,<span class="bl">True</span>,<span class="bl">False</span>]))  <span class="cm"># True</span>
+<span class="fn">print</span>(<span class="fn">all</span>([<span class="bl">True</span>,<span class="bl">True</span>,<span class="bl">True</span>]))   <span class="cm"># True</span>
+<span class="fn">print</span>(<span class="fn">range</span>(<span class="nm">1</span>,<span class="nm">6</span>))         <span class="cm"># range(1,6) — lazy sequence</span></pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🏗️</span> Higher-Order Functions & Closures</div>
+    <span class="level-badge level-adv">★ Advanced</span>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm"># Higher-order: functions that take/return functions</span>
+<span class="kw">def</span> <span class="fn">apply_twice</span>(func, value):
+    <span class="kw">return</span> <span class="fn">func</span>(<span class="fn">func</span>(value))
+
+<span class="fn">print</span>(<span class="fn">apply_twice</span>(<span class="kw">lambda</span> x: x <span class="op">*</span> <span class="nm">2</span>, <span class="nm">3</span>))  <span class="cm"># 12 (3→6→12)</span>
+
+<span class="cm"># Closure: inner function "remembers" outer variable</span>
+<span class="kw">def</span> <span class="fn">make_multiplier</span>(factor):
+    <span class="kw">def</span> <span class="fn">multiply</span>(x):
+        <span class="kw">return</span> x <span class="op">*</span> factor   <span class="cm"># factor is "closed over"</span>
+    <span class="kw">return</span> multiply
+
+double <span class="op">=</span> <span class="fn">make_multiplier</span>(<span class="nm">2</span>)
+triple <span class="op">=</span> <span class="fn">make_multiplier</span>(<span class="nm">3</span>)
+<span class="fn">print</span>(double(<span class="nm">5</span>))   <span class="cm"># 10</span>
+<span class="fn">print</span>(triple(<span class="nm">5</span>))   <span class="cm"># 15</span></pre></div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn btn-outline" onclick="goto(6)">← Exceptions</button>
+    <button class="btn btn-primary" onclick="goto(8)">Next: Recursion →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 8 — RECURSION
+═══════════════════════════════════════════════════ -->
+<div class="section" id="s8">
+  <div class="section-header">
+    <div>
+      <div class="section-num">Topic 09 / 11</div>
+      <div class="section-title"><span class="hl">Recursion</span></div>
+      <div class="section-desc">A function that calls itself to solve smaller versions of the same problem. One of the most powerful and elegant patterns in programming — from factorial to tree traversal.</div>
+    </div>
+    <button class="mark-done-btn" id="done-8" onclick="markDone(8)">✓ Mark Done</button>
+  </div>
+  <div class="checklist-box"><div class="checklist-title">📋 Must-Learn Sub-Concepts</div><div class="checklist-grid" id="cl-8"></div></div>
+
+  <div class="card" style="border-color:rgba(110,142,251,0.3);">
+    <div class="card-title"><span class="card-icon">🔄</span> What is Recursion?</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="card-desc">Recursion is when a <strong style="color:var(--text)">function calls itself</strong> as part of its own definition. Think of it as solving a big problem by breaking it into identical smaller problems, until the problem is small enough to solve directly.</div>
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin:12px 0;">
+      <div style="font-size:0.78rem;font-weight:700;color:var(--accent4);margin-bottom:10px;">Every recursive function MUST have:</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div style="background:rgba(224,92,122,0.08);border:1px solid rgba(224,92,122,0.2);border-radius:8px;padding:12px;">
+          <div style="font-size:0.75rem;font-weight:700;color:var(--accent3);margin-bottom:4px;">🛑 Base Case</div>
+          <div style="font-size:0.77rem;color:var(--text-muted);line-height:1.5;">The stopping condition. Without it, the function recurses forever and crashes with a RecursionError.</div>
+        </div>
+        <div style="background:rgba(78,204,163,0.08);border:1px solid rgba(78,204,163,0.2);border-radius:8px;padding:12px;">
+          <div style="font-size:0.75rem;font-weight:700;color:var(--accent2);margin-bottom:4px;">🔁 Recursive Case</div>
+          <div style="font-size:0.77rem;color:var(--text-muted);line-height:1.5;">The call to itself with a <em>smaller/simpler</em> version of the problem, moving toward the base case.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🔢</span> Classic Example — Factorial</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="card-desc">Factorial of n (written n!) = n × (n−1) × (n−2) × … × 1. Example: 5! = 5×4×3×2×1 = 120.</div>
+    <div class="syntax-label">⬡ Syntax / Structure</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">def</span> <span class="fn">factorial</span>(n):
+    <span class="cm"># ── BASE CASE ──────────────────────────────</span>
+    <span class="kw">if</span> n <span class="op">==</span> <span class="nm">0</span> <span class="kw">or</span> n <span class="op">==</span> <span class="nm">1</span>:
+        <span class="kw">return</span> <span class="nm">1</span>          <span class="cm"># stop here — no more calls</span>
+    <span class="cm"># ── RECURSIVE CASE ────────────────────────</span>
+    <span class="kw">return</span> n <span class="op">*</span> <span class="fn">factorial</span>(n <span class="op">-</span> <span class="nm">1</span>)   <span class="cm"># call self with smaller n</span>
+
+<span class="fn">print</span>(<span class="fn">factorial</span>(<span class="nm">5</span>))   <span class="cm"># 120</span>
+<span class="fn">print</span>(<span class="fn">factorial</span>(<span class="nm">0</span>))   <span class="cm"># 1</span></pre></div>
+    <div class="sub-heading">📊 Call Stack — How factorial(4) Works</div>
+    <div class="rec-tree">
+<span class="rec-call">factorial(4)</span>  →  4 × factorial(3)
+  <span class="rec-call">factorial(3)</span>  →  3 × factorial(2)
+    <span class="rec-call">factorial(2)</span>  →  2 × factorial(1)
+      <span class="rec-base">factorial(1)</span>  →  returns 1  ← BASE CASE hit!
+    <span class="rec-ret">factorial(2)</span>  →  2 × 1  =  2
+  <span class="rec-ret">factorial(3)</span>  →  3 × 2  =  6
+<span class="rec-ret">factorial(4)</span>  →  4 × 6  =  24</div>
+    <div class="tip-box">💡 Python's default recursion limit is <strong>1000</strong> calls deep. You can change it with <code>sys.setrecursionlimit(n)</code> but increasing it is risky — prefer iteration for very deep problems.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🐇</span> Fibonacci Sequence</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="card-desc">Fibonacci: each number = sum of the two before it. Sequence: 0, 1, 1, 2, 3, 5, 8, 13, 21 …</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">def</span> <span class="fn">fibonacci</span>(n):
+    <span class="kw">if</span> n <span class="op"><=</span> <span class="nm">0</span>:  <span class="kw">return</span> <span class="nm">0</span>            <span class="cm"># base case 1</span>
+    <span class="kw">if</span> n <span class="op">==</span> <span class="nm">1</span>:  <span class="kw">return</span> <span class="nm">1</span>            <span class="cm"># base case 2</span>
+    <span class="kw">return</span> <span class="fn">fibonacci</span>(n<span class="op">-</span><span class="nm">1</span>) <span class="op">+</span> <span class="fn">fibonacci</span>(n<span class="op">-</span><span class="nm">2</span>)  <span class="cm"># recursive case</span>
+
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">8</span>):
+    <span class="fn">print</span>(<span class="fn">fibonacci</span>(i), end<span class="op">=</span><span class="st">" "</span>)   <span class="cm"># 0 1 1 2 3 5 8 13</span></pre></div>
+    <div class="rec-tree">
+<span class="rec-call">fibonacci(4)</span>
+├── <span class="rec-call">fibonacci(3)</span>
+│   ├── <span class="rec-call">fibonacci(2)</span>
+│   │   ├── <span class="rec-base">fibonacci(1) → 1</span>
+│   │   └── <span class="rec-base">fibonacci(0) → 0</span>  → 1+0 = 1
+│   └── <span class="rec-base">fibonacci(1) → 1</span>        → 1+1 = 2
+└── <span class="rec-call">fibonacci(2)</span>
+    ├── <span class="rec-base">fibonacci(1) → 1</span>
+    └── <span class="rec-base">fibonacci(0) → 0</span>          → 1+0 = 1
+<span class="rec-ret">Result: 2 + 1 = 3</span></div>
+    <div class="warn-box">⚠️ Naive recursive Fibonacci is <strong>very slow</strong> for large n because it recalculates the same values. <code>fibonacci(40)</code> makes over a billion calls! Use memoization to fix this.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">⚡</span> Memoization — Speeding Up Recursion</div>
+    <span class="level-badge level-inter">◆ Intermediate</span>
+    <div class="card-desc">Cache previously computed results so the function never recalculates the same input twice. Python makes this trivial with <code>@functools.lru_cache</code>.</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">from</span> functools <span class="kw">import</span> lru_cache
+
+<span class="cm"># Method 1: @lru_cache decorator (easiest)</span>
+<span class="op">@</span><span class="fn">lru_cache</span>(maxsize<span class="op">=</span><span class="bl">None</span>)
+<span class="kw">def</span> <span class="fn">fib_fast</span>(n):
+    <span class="kw">if</span> n <span class="op"><</span> <span class="nm">2</span>: <span class="kw">return</span> n
+    <span class="kw">return</span> <span class="fn">fib_fast</span>(n<span class="op">-</span><span class="nm">1</span>) <span class="op">+</span> <span class="fn">fib_fast</span>(n<span class="op">-</span><span class="nm">2</span>)
+
+<span class="fn">print</span>(<span class="fn">fib_fast</span>(<span class="nm">50</span>))   <span class="cm"># 12586269025 — instant!</span>
+
+<span class="cm"># Method 2: Manual cache with dictionary</span>
+cache <span class="op">=</span> {}
+<span class="kw">def</span> <span class="fn">fib_memo</span>(n):
+    <span class="kw">if</span> n <span class="kw">in</span> cache: <span class="kw">return</span> cache[n]  <span class="cm"># return stored result</span>
+    <span class="kw">if</span> n <span class="op"><</span> <span class="nm">2</span>: <span class="kw">return</span> n
+    cache[n] <span class="op">=</span> <span class="fn">fib_memo</span>(n<span class="op">-</span><span class="nm">1</span>) <span class="op">+</span> <span class="fn">fib_memo</span>(n<span class="op">-</span><span class="nm">2</span>)
+    <span class="kw">return</span> cache[n]</pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">📁</span> More Recursive Patterns</div>
+    <span class="level-badge level-inter">◆ Intermediate</span>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm"># Sum of a list</span>
+<span class="kw">def</span> <span class="fn">list_sum</span>(lst):
+    <span class="kw">if</span> <span class="kw">not</span> lst: <span class="kw">return</span> <span class="nm">0</span>               <span class="cm"># base: empty list</span>
+    <span class="kw">return</span> lst[<span class="nm">0</span>] <span class="op">+</span> <span class="fn">list_sum</span>(lst[<span class="nm">1</span>:])  <span class="cm"># first + rest</span>
+<span class="fn">print</span>(<span class="fn">list_sum</span>([<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>,<span class="nm">4</span>,<span class="nm">5</span>]))  <span class="cm"># 15</span>
+
+<span class="cm"># Reverse a string</span>
+<span class="kw">def</span> <span class="fn">reverse_str</span>(s):
+    <span class="kw">if</span> <span class="fn">len</span>(s) <span class="op"><=</span> <span class="nm">1</span>: <span class="kw">return</span> s          <span class="cm"># base: single char</span>
+    <span class="kw">return</span> s[<span class="op">-</span><span class="nm">1</span>] <span class="op">+</span> <span class="fn">reverse_str</span>(s[:<span class="op">-</span><span class="nm">1</span>])
+<span class="fn">print</span>(<span class="fn">reverse_str</span>(<span class="st">"Python"</span>))  <span class="cm"># nohtyP</span>
+
+<span class="cm"># Power function</span>
+<span class="kw">def</span> <span class="fn">power</span>(base, exp):
+    <span class="kw">if</span> exp <span class="op">==</span> <span class="nm">0</span>: <span class="kw">return</span> <span class="nm">1</span>            <span class="cm"># base: anything^0 = 1</span>
+    <span class="kw">return</span> base <span class="op">*</span> <span class="fn">power</span>(base, exp<span class="op">-</span><span class="nm">1</span>)
+<span class="fn">print</span>(<span class="fn">power</span>(<span class="nm">2</span>, <span class="nm">10</span>))           <span class="cm"># 1024</span>
+
+<span class="cm"># Count down</span>
+<span class="kw">def</span> <span class="fn">countdown</span>(n):
+    <span class="kw">if</span> n <span class="op"><=</span> <span class="nm">0</span>:
+        <span class="fn">print</span>(<span class="st">"Blast off!"</span>)
+        <span class="kw">return</span>
+    <span class="fn">print</span>(n)
+    <span class="fn">countdown</span>(n <span class="op">-</span> <span class="nm">1</span>)
+<span class="fn">countdown</span>(<span class="nm">5</span>)  <span class="cm"># 5 4 3 2 1 Blast off!</span></pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🌳</span> Advanced — Recursive Tree Traversal</div>
+    <span class="level-badge level-adv">★ Advanced</span>
+    <div class="card-desc">Recursion shines when working with nested/tree data structures like file systems, JSON objects, or binary trees.</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm"># Flatten a deeply nested list</span>
+<span class="kw">def</span> <span class="fn">flatten</span>(data):
+    result <span class="op">=</span> []
+    <span class="kw">for</span> item <span class="kw">in</span> data:
+        <span class="kw">if</span> <span class="fn">isinstance</span>(item, <span class="fn">list</span>):
+            result.<span class="fn">extend</span>(<span class="fn">flatten</span>(item))  <span class="cm"># recurse on sub-list</span>
+        <span class="kw">else</span>:
+            result.<span class="fn">append</span>(item)
+    <span class="kw">return</span> result
+
+nested <span class="op">=</span> [<span class="nm">1</span>, [<span class="nm">2</span>, [<span class="nm">3</span>, [<span class="nm">4</span>]], <span class="nm">5</span>], <span class="nm">6</span>]
+<span class="fn">print</span>(<span class="fn">flatten</span>(nested))   <span class="cm"># [1, 2, 3, 4, 5, 6]</span>
+
+<span class="cm"># Binary search — recursive version</span>
+<span class="kw">def</span> <span class="fn">binary_search</span>(arr, target, lo, hi):
+    <span class="kw">if</span> lo <span class="op">></span> hi: <span class="kw">return</span> <span class="op">-</span><span class="nm">1</span>              <span class="cm"># base: not found</span>
+    mid <span class="op">=</span> (lo <span class="op">+</span> hi) <span class="op">//</span> <span class="nm">2</span>
+    <span class="kw">if</span> arr[mid] <span class="op">==</span> target: <span class="kw">return</span> mid  <span class="cm"># base: found!</span>
+    <span class="kw">if</span> arr[mid] <span class="op"><</span> target:
+        <span class="kw">return</span> <span class="fn">binary_search</span>(arr, target, mid<span class="op">+</span><span class="nm">1</span>, hi)
+    <span class="kw">return</span> <span class="fn">binary_search</span>(arr, target, lo, mid<span class="op">-</span><span class="nm">1</span>)
+
+data <span class="op">=</span> [<span class="nm">1</span>,<span class="nm">3</span>,<span class="nm">5</span>,<span class="nm">7</span>,<span class="nm">9</span>,<span class="nm">11</span>]
+<span class="fn">print</span>(<span class="fn">binary_search</span>(data, <span class="nm">7</span>, <span class="nm">0</span>, <span class="fn">len</span>(data)<span class="op">-</span><span class="nm">1</span>))  <span class="cm"># 3 (index)</span></pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">⚖️</span> Recursion vs Iteration — When to Use Which</div>
+    <span class="level-badge level-adv">★ Advanced</span>
+    <table class="dt-table">
+      <tr><th>Aspect</th><th>Recursion</th><th>Iteration</th></tr>
+      <tr><td>Readability</td><td>✅ Often elegant & shorter</td><td>❌ Can be verbose</td></tr>
+      <tr><td>Performance</td><td>❌ Slower (function call overhead)</td><td>✅ Faster</td></tr>
+      <tr><td>Memory</td><td>❌ Stack grows with each call</td><td>✅ Fixed memory</td></tr>
+      <tr><td>Depth limit</td><td>❌ Python limit ~1000</td><td>✅ No limit</td></tr>
+      <tr><td>Tree / nested data</td><td>✅ Natural fit</td><td>❌ Requires explicit stack</td></tr>
+      <tr><td>Fibonacci / factorial</td><td>✅ Intuitive</td><td>✅ More practical</td></tr>
+    </table>
+    <div class="tip-box">💡 Use recursion when the problem is <strong>naturally tree-shaped or self-similar</strong> (trees, graphs, nested data, divide & conquer). Use iteration for simple repetitive tasks.</div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn btn-outline" onclick="goto(7)">← Functions</button>
+    <button class="btn btn-primary" onclick="goto(9)">Next: Lists, Tuples & Sets →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 9 — LISTS, TUPLES, SETS
+═══════════════════════════════════════════════════ -->
+<div class="section" id="s9">
+  <div class="section-header">
+    <div>
+      <div class="section-num">Topic 10 / 11</div>
+      <div class="section-title">Lists, Tuples <span class="hl">& Sets</span></div>
+      <div class="section-desc">Three fundamental collection types. Master all their methods, operations, and when to use each one.</div>
+    </div>
+    <button class="mark-done-btn" id="done-9" onclick="markDone(9)">✓ Mark Done</button>
+  </div>
+  <div class="checklist-box"><div class="checklist-title">📋 Must-Learn Sub-Concepts</div><div class="checklist-grid" id="cl-9"></div></div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">📋</span> Quick Comparison</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <table class="dt-table">
+      <tr><th>Type</th><th>Syntax</th><th>Ordered</th><th>Mutable</th><th>Duplicates</th><th>Use when</th></tr>
+      <tr><td><span class="type-tag">list</span></td><td><code>[1,2,3]</code></td><td>✅</td><td>✅</td><td>✅</td><td>General ordered collection</td></tr>
+      <tr><td><span class="type-tag">tuple</span></td><td><code>(1,2,3)</code></td><td>✅</td><td>❌</td><td>✅</td><td>Fixed/readonly data</td></tr>
+      <tr><td><span class="type-tag">set</span></td><td><code>{1,2,3}</code></td><td>❌</td><td>✅</td><td>❌</td><td>Unique items, fast lookup</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">📝</span> Lists — Full Guide</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm"># Create</span>
+nums   <span class="op">=</span> [<span class="nm">3</span>, <span class="nm">1</span>, <span class="nm">4</span>, <span class="nm">1</span>, <span class="nm">5</span>]
+mixed  <span class="op">=</span> [<span class="nm">1</span>, <span class="st">"hello"</span>, <span class="nm">3.14</span>, <span class="bl">True</span>]   <span class="cm"># any types</span>
+empty  <span class="op">=</span> []
+from_range <span class="op">=</span> <span class="fn">list</span>(<span class="fn">range</span>(<span class="nm">1</span>,<span class="nm">6</span>))        <span class="cm"># [1,2,3,4,5]</span>
+
+<span class="cm"># Access</span>
+<span class="fn">print</span>(nums[<span class="nm">0</span>])     <span class="cm"># 3  (first)</span>
+<span class="fn">print</span>(nums[<span class="op">-</span><span class="nm">1</span>])    <span class="cm"># 5  (last)</span>
+<span class="fn">print</span>(nums[<span class="nm">1</span>:<span class="nm">3</span>])   <span class="cm"># [1,4]</span>
+
+<span class="cm"># Modify</span>
+nums[<span class="nm">0</span>] <span class="op">=</span> <span class="nm">99</span>                    <span class="cm"># change item</span>
+nums.<span class="fn">append</span>(<span class="nm">9</span>)                  <span class="cm"># add to end</span>
+nums.<span class="fn">insert</span>(<span class="nm">1</span>, <span class="nm">77</span>)              <span class="cm"># insert at index 1</span>
+nums.<span class="fn">extend</span>([<span class="nm">10</span>, <span class="nm">20</span>])          <span class="cm"># add multiple</span>
+nums.<span class="fn">remove</span>(<span class="nm">1</span>)                  <span class="cm"># remove first occurrence</span>
+popped <span class="op">=</span> nums.<span class="fn">pop</span>()             <span class="cm"># remove + return last item</span>
+popped <span class="op">=</span> nums.<span class="fn">pop</span>(<span class="nm">0</span>)            <span class="cm"># remove + return at index 0</span>
+<span class="kw">del</span> nums[<span class="nm">1</span>]                     <span class="cm"># delete at index</span>
+nums.<span class="fn">clear</span>()                    <span class="cm"># empty the list</span>
+
+<span class="cm"># Query</span>
+lst <span class="op">=</span> [<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>,<span class="nm">2</span>,<span class="nm">1</span>]
+<span class="fn">print</span>(<span class="fn">len</span>(lst))                 <span class="cm"># 5</span>
+<span class="fn">print</span>(lst.<span class="fn">count</span>(<span class="nm">2</span>))             <span class="cm"># 2  — count occurrences</span>
+<span class="fn">print</span>(lst.<span class="fn">index</span>(<span class="nm">3</span>))             <span class="cm"># 2  — first index of 3</span>
+<span class="fn">print</span>(<span class="nm">3</span> <span class="kw">in</span> lst)                 <span class="cm"># True</span>
+
+<span class="cm"># Sort</span>
+lst.<span class="fn">sort</span>()                       <span class="cm"># in-place ascending</span>
+lst.<span class="fn">sort</span>(reverse<span class="op">=</span><span class="bl">True</span>)          <span class="cm"># in-place descending</span>
+new <span class="op">=</span> <span class="fn">sorted</span>(lst)               <span class="cm"># returns NEW sorted list</span>
+lst.<span class="fn">reverse</span>()                    <span class="cm"># reverse in-place</span>
+lst2 <span class="op">=</span> lst.<span class="fn">copy</span>()               <span class="cm"># shallow copy</span></pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🔒</span> Tuples — Full Guide</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm"># Create</span>
+t1 <span class="op">=</span> (<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>)
+t2 <span class="op">=</span> <span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>           <span class="cm"># parentheses optional</span>
+t3 <span class="op">=</span> (<span class="nm">42</span>,)               <span class="cm"># single-item tuple — MUST have trailing comma</span>
+t4 <span class="op">=</span> <span class="fn">tuple</span>([<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>])  <span class="cm"># from list</span>
+
+<span class="cm"># Access (same as list)</span>
+<span class="fn">print</span>(t1[<span class="nm">0</span>])    <span class="cm"># 1</span>
+<span class="fn">print</span>(t1[<span class="op">-</span><span class="nm">1</span>])   <span class="cm"># 3</span>
+<span class="fn">print</span>(t1[<span class="nm">0</span>:<span class="nm">2</span>])  <span class="cm"># (1, 2)</span>
+
+<span class="cm"># Unpacking — very useful!</span>
+x, y, z <span class="op">=</span> t1
+<span class="fn">print</span>(x, y, z)   <span class="cm"># 1 2 3</span>
+
+<span class="cm"># Extended unpacking</span>
+first, <span class="op">*</span>rest <span class="op">=</span> (<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>, <span class="nm">4</span>, <span class="nm">5</span>)
+<span class="fn">print</span>(first)     <span class="cm"># 1</span>
+<span class="fn">print</span>(rest)      <span class="cm"># [2, 3, 4, 5]</span>
+
+<span class="cm"># Swap variables using tuple unpacking</span>
+a, b <span class="op">=</span> <span class="nm">10</span>, <span class="nm">20</span>
+a, b <span class="op">=</span> b, a    <span class="cm"># Python creates tuple (b, a) then unpacks</span>
+
+<span class="cm"># Tuples are faster than lists for iteration</span>
+<span class="cm"># Use tuples for coordinates, RGB values, fixed config</span></pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🔵</span> Sets — Full Guide</div>
+    <span class="level-badge level-inter">◆ Intermediate</span>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm"># Create</span>
+s1 <span class="op">=</span> {<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>, <span class="nm">2</span>, <span class="nm">1</span>}     <span class="cm"># {1, 2, 3} — duplicates removed</span>
+s2 <span class="op">=</span> <span class="fn">set</span>([<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">2</span>, <span class="nm">3</span>])  <span class="cm"># from list</span>
+empty_set <span class="op">=</span> <span class="fn">set</span>()          <span class="cm"># NOT {} — that's an empty dict!</span>
+
+<span class="cm"># Modify</span>
+s1.<span class="fn">add</span>(<span class="nm">4</span>)         <span class="cm"># add one item</span>
+s1.<span class="fn">update</span>([<span class="nm">5</span>,<span class="nm">6</span>]) <span class="cm"># add multiple</span>
+s1.<span class="fn">remove</span>(<span class="nm">3</span>)     <span class="cm"># remove (KeyError if not found)</span>
+s1.<span class="fn">discard</span>(<span class="nm">99</span>)  <span class="cm"># remove safely (no error if missing)</span>
+s1.<span class="fn">pop</span>()         <span class="cm"># remove random element</span>
+
+<span class="cm"># Set operations</span>
+a <span class="op">=</span> {<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>, <span class="nm">4</span>}
+b <span class="op">=</span> {<span class="nm">3</span>, <span class="nm">4</span>, <span class="nm">5</span>, <span class="nm">6</span>}
+
+<span class="fn">print</span>(a <span class="op">|</span> b)    <span class="cm"># {1,2,3,4,5,6} — union</span>
+<span class="fn">print</span>(a <span class="op">&</span> b)    <span class="cm"># {3,4}         — intersection</span>
+<span class="fn">print</span>(a <span class="op">-</span> b)    <span class="cm"># {1,2}         — difference (in a, not in b)</span>
+<span class="fn">print</span>(a <span class="op">^</span> b)    <span class="cm"># {1,2,5,6}     — symmetric diff (in one, not both)</span>
+<span class="fn">print</span>({<span class="nm">1</span>,<span class="nm">2</span>}.<span class="fn">issubset</span>(a))    <span class="cm"># True</span>
+<span class="fn">print</span>(a.<span class="fn">issuperset</span>({<span class="nm">1</span>,<span class="nm">2</span>})) <span class="cm"># True</span>
+
+<span class="cm"># Remove duplicates from list using set</span>
+dupes  <span class="op">=</span> [<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">2</span>,<span class="nm">3</span>,<span class="nm">3</span>,<span class="nm">3</span>,<span class="nm">4</span>]
+unique <span class="op">=</span> <span class="fn">list</span>(<span class="fn">set</span>(dupes))   <span class="cm"># [1,2,3,4]</span></pre></div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn btn-outline" onclick="goto(8)">← Recursion</button>
+    <button class="btn btn-primary" onclick="goto(10)">Next: Dictionaries →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 10 — DICTIONARIES
+═══════════════════════════════════════════════════ -->
+<div class="section" id="s10">
+  <div class="section-header">
+    <div>
+      <div class="section-num">Topic 11 / 11</div>
+      <div class="section-title"><span class="hl">Dictionaries</span></div>
+      <div class="section-desc">Key-value pairs for fast lookups. The most important data structure after lists. From basic CRUD to nested dicts, comprehensions, and merging.</div>
+    </div>
+    <button class="mark-done-btn" id="done-10" onclick="markDone(10)">✓ Mark Done</button>
+  </div>
+  <div class="checklist-box"><div class="checklist-title">📋 Must-Learn Sub-Concepts</div><div class="checklist-grid" id="cl-10"></div></div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">📖</span> Creating & Accessing</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="syntax-label">⬡ Syntax</div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>my_dict <span class="op">=</span> {key1: value1, key2: value2}</pre></div>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm"># Create</span>
+student <span class="op">=</span> {
+    <span class="st">"name"</span>   : <span class="st">"Alice"</span>,
+    <span class="st">"age"</span>    : <span class="nm">21</span>,
+    <span class="st">"grades"</span> : [<span class="nm">90</span>, <span class="nm">85</span>, <span class="nm">95</span>]
+}
+
+<span class="cm"># Access</span>
+<span class="fn">print</span>(student[<span class="st">"name"</span>])            <span class="cm"># Alice  — KeyError if missing</span>
+<span class="fn">print</span>(student.<span class="fn">get</span>(<span class="st">"name"</span>))        <span class="cm"># Alice  — safe, returns None if missing</span>
+<span class="fn">print</span>(student.<span class="fn">get</span>(<span class="st">"gpa"</span>, <span class="nm">0.0</span>))   <span class="cm"># 0.0   — custom default</span>
+
+<span class="cm"># Add / update</span>
+student[<span class="st">"gpa"</span>] <span class="op">=</span> <span class="nm">3.9</span>             <span class="cm"># add new key</span>
+student[<span class="st">"age"</span>] <span class="op">=</span> <span class="nm">22</span>              <span class="cm"># update existing key</span>
+
+<span class="cm"># Delete</span>
+<span class="kw">del</span> student[<span class="st">"gpa"</span>]               <span class="cm"># KeyError if missing</span>
+val <span class="op">=</span> student.<span class="fn">pop</span>(<span class="st">"age"</span>)          <span class="cm"># removes + returns value</span>
+student.<span class="fn">clear</span>()                   <span class="cm"># empty the dict</span></pre></div>
+    <div class="warn-box">⚠️ Always use <code>.get()</code> instead of <code>[]</code> when a key might not exist — it avoids a <code>KeyError</code>.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🔁</span> Iterating Dictionaries</div>
+    <span class="level-badge level-basic">● Beginner</span>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>info <span class="op">=</span> {<span class="st">"name"</span>: <span class="st">"Alice"</span>, <span class="st">"age"</span>: <span class="nm">21</span>, <span class="st">"city"</span>: <span class="st">"NYC"</span>}
+
+<span class="cm"># Keys only</span>
+<span class="kw">for</span> key <span class="kw">in</span> info:              <span class="cm"># or info.keys()</span>
+    <span class="fn">print</span>(key)
+
+<span class="cm"># Values only</span>
+<span class="kw">for</span> val <span class="kw">in</span> info.<span class="fn">values</span>():
+    <span class="fn">print</span>(val)
+
+<span class="cm"># Key-value pairs</span>
+<span class="kw">for</span> k, v <span class="kw">in</span> info.<span class="fn">items</span>():
+    <span class="fn">print</span>(<span class="kw">f</span><span class="st">"{k} → {v}"</span>)
+
+<span class="cm"># Check membership</span>
+<span class="fn">print</span>(<span class="st">"name"</span> <span class="kw">in</span> info)          <span class="cm"># True  — checks keys</span>
+<span class="fn">print</span>(<span class="st">"Alice"</span> <span class="kw">in</span> info.<span class="fn">values</span>()) <span class="cm"># True  — checks values</span></pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">🔧</span> Dictionary Methods Reference</div>
+    <span class="level-badge level-inter">◆ Intermediate</span>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre>d <span class="op">=</span> {<span class="st">"a"</span>: <span class="nm">1</span>, <span class="st">"b"</span>: <span class="nm">2</span>, <span class="st">"c"</span>: <span class="nm">3</span>}
+
+d.<span class="fn">update</span>({<span class="st">"b"</span>: <span class="nm">99</span>, <span class="st">"d"</span>: <span class="nm">4</span>})    <span class="cm"># merge/update multiple keys</span>
+d.<span class="fn">setdefault</span>(<span class="st">"e"</span>, <span class="nm">0</span>)            <span class="cm"># add "e":0 only if "e" missing</span>
+<span class="fn">print</span>(d.<span class="fn">keys</span>())                  <span class="cm"># dict_keys(['a','b','c','d','e'])</span>
+<span class="fn">print</span>(d.<span class="fn">values</span>())               <span class="cm"># dict_values([1,99,3,4,0])</span>
+<span class="fn">print</span>(d.<span class="fn">items</span>())                <span class="cm"># dict_items([('a',1),...])</span>
+copy_d <span class="op">=</span> d.<span class="fn">copy</span>()              <span class="cm"># shallow copy</span>
+
+<span class="cm"># Merging dicts (Python 3.9+)</span>
+d1 <span class="op">=</span> {<span class="st">"x"</span>: <span class="nm">1</span>}
+d2 <span class="op">=</span> {<span class="st">"y"</span>: <span class="nm">2</span>}
+merged <span class="op">=</span> d1 <span class="op">|</span> d2               <span class="cm"># {"x":1, "y":2}</span></pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-icon">⚡</span> Dictionary Comprehension & Nested Dicts</div>
+    <span class="level-badge level-adv">★ Advanced</span>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="cm"># Dict comprehension</span>
+squares <span class="op">=</span> {x: x<span class="op">**</span><span class="nm">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">1</span>, <span class="nm">6</span>)}
+<span class="fn">print</span>(squares)    <span class="cm"># {1:1, 2:4, 3:9, 4:16, 5:25}</span>
+
+<span class="cm"># Filter dict with comprehension</span>
+prices <span class="op">=</span> {<span class="st">"apple"</span>:<span class="nm">1.5</span>, <span class="st">"banana"</span>:<span class="nm">0.5</span>, <span class="st">"cherry"</span>:<span class="nm">3.0</span>}
+cheap  <span class="op">=</span> {k: v <span class="kw">for</span> k, v <span class="kw">in</span> prices.<span class="fn">items</span>() <span class="kw">if</span> v <span class="op"><</span> <span class="nm">2</span>}
+<span class="fn">print</span>(cheap)     <span class="cm"># {'apple': 1.5, 'banana': 0.5}</span>
+
+<span class="cm"># Nested dictionary</span>
+school <span class="op">=</span> {
+    <span class="st">"Alice"</span>: {<span class="st">"math"</span>: <span class="nm">90</span>, <span class="st">"sci"</span>: <span class="nm">85</span>},
+    <span class="st">"Bob"</span>  : {<span class="st">"math"</span>: <span class="nm">75</span>, <span class="st">"sci"</span>: <span class="nm">80</span>},
+}
+<span class="fn">print</span>(school[<span class="st">"Alice"</span>][<span class="st">"math"</span>])   <span class="cm"># 90</span>
+
+<span class="cm"># Invert a dict (swap keys and values)</span>
+original <span class="op">=</span> {<span class="st">"a"</span>: <span class="nm">1</span>, <span class="st">"b"</span>: <span class="nm">2</span>, <span class="st">"c"</span>: <span class="nm">3</span>}
+inverted <span class="op">=</span> {v: k <span class="kw">for</span> k, v <span class="kw">in</span> original.<span class="fn">items</span>()}
+<span class="fn">print</span>(inverted)   <span class="cm"># {1:'a', 2:'b', 3:'c'}</span></pre></div>
+  </div>
+
+  <!-- COMPLETION CARD -->
+  <div class="card" style="border-color:rgba(78,204,163,0.35);background:linear-gradient(135deg,rgba(78,204,163,0.07),rgba(247,201,72,0.04));text-align:center;padding:36px 24px;">
+    <div style="font-size:2.5rem;margin-bottom:12px;">🎉</div>
+    <div style="font-size:1.25rem;font-weight:800;margin-bottom:8px;">You've completed all 11 topics!</div>
+    <div style="color:var(--text-muted);font-size:0.86rem;margin-bottom:20px;max-width:420px;margin-left:auto;margin-right:auto;line-height:1.7;">Mark all your checklist items done and keep practising. The best way to master Python is to build projects — apply every concept here to something real.</div>
+    <button class="btn btn-primary" onclick="goto(0)" style="margin:0 auto;">↩ Review from Start</button>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn btn-outline" onclick="goto(9)">← Lists, Tuples & Sets</button>
+    <button class="btn btn-primary" onclick="goto(0)">↩ Back to Start</button>
+  </div>
+</div>
+
+</main>
+</div><!-- end layout -->
+
+<script>
+const TOTAL = 11;
+let done = new Array(TOTAL).fill(false);
+
+// ── Checklist data ────────────────────────────────────────────────
+const checklists = [
+  // 0 Basic Syntax
+  ["What is Python & how it runs","print() function","input() function","Comments (single & multi-line)","Indentation rules","Arithmetic operators","Comparison operators","Logical operators","Assignment operators","Python keywords","Naming rules (snake_case)","Multiple assignment","Escape characters","f-strings"],
+  // 1 Variables
+  ["Declaring variables","Core data types (str/int/float/bool/None)","type() & isinstance()","Dynamic typing","id() and is operator","Truthy & Falsy values","Global vs Local scope","global keyword"],
+  // 2 Strings
+  ["Creating strings (4 ways)","Indexing & slicing","String immutability","str methods (upper/lower/strip)","find() count() replace()","split() and join()","f-string formatting",".format() method","isalpha() isdigit() etc.","String membership (in)"],
+  // 3 Conditionals
+  ["if statement","elif chain","else clause","Ternary operator","Compound conditions (and/or)","Nested if","in operator for multi-check","match-case (3.10+)"],
+  // 4 Loops
+  ["for loop","range(start,stop,step)","while loop","break / continue / pass","Loop else clause","enumerate()","zip()","reversed()","List comprehension","Nested loops"],
+  // 5 Type Casting
+  ["Implicit conversion","int() float() str() bool()","Conversion table","int('3.14') error fix","Safe conversion with try-except","bin() hex() oct()","Number base conversions"],
+  // 6 Exceptions
+  ["try / except","else in try block","finally clause","Multiple except clauses","except … as e","Common exceptions table","raise statement","Custom exception class"],
+  // 7 Functions
+  ["def and return","Docstrings","Default parameters","Keyword arguments","Multiple return values","*args","**kwargs","Lambda functions","map() filter()","Higher-order functions","Closures"],
+  // 8 Recursion
+  ["What is recursion","Base case (mandatory!)","Recursive case","Call stack visualization","Factorial","Fibonacci","Memoization (@lru_cache)","list_sum & reverse_str","Power function","Flatten nested list","Binary search recursive","Recursion vs Iteration"],
+  // 9 Lists Tuples Sets
+  ["List CRUD (append/insert/remove/pop)","List slicing","List sort() and sorted()","List copy","Tuple creation","Tuple unpacking","Extended unpacking *rest","Set creation","Set add/remove/discard","Set operations (union/intersection)","issubset() issuperset()","Dedup list via set"],
+  // 10 Dictionaries
+  ["Dict creation","dict[key] access","dict.get() safe access","Add/update/delete keys","Iterating keys/values/items","in operator for keys","update() setdefault()","Dict comprehension","Filter dict comprehension","Nested dictionaries","Invert a dict","Merge with |  (3.9+)"],
+];
+
+function buildChecklists() {
+  checklists.forEach((items, idx) => {
+    const container = document.getElementById(`cl-${idx}`);
+    if (!container) return;
+    items.forEach((text, i) => {
+      const div = document.createElement('div');
+      div.className = 'checklist-item';
+      div.dataset.idx = idx;
+      div.dataset.item = i;
+      div.innerHTML = `<div class="chk-box"></div><span>${text}</span>`;
+      div.onclick = () => {
+        div.classList.toggle('checked');
+      };
+      container.appendChild(div);
+    });
+  });
+}
+
+function goto(idx) {
+  document.querySelector('.section.active').classList.remove('active');
+  document.getElementById('s' + idx).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach((el, i) => {
+    el.classList.toggle('active', i === idx);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function markDone(idx) {
+  done[idx] = !done[idx];
+  const btn = document.getElementById('done-' + idx);
+  const nav = document.querySelector(`[data-idx="${idx}"]`);
+  if (done[idx]) {
+    btn.textContent = '✓ Done!';
+    btn.classList.add('done');
+    nav.classList.add('done');
+  } else {
+    btn.textContent = '✓ Mark Done';
+    btn.classList.remove('done');
+    nav.classList.remove('done');
+  }
+  const count = done.filter(Boolean).length;
+  document.getElementById('progressFill').style.width = (count / TOTAL * 100) + '%';
+  document.getElementById('progressText').textContent = count + ' / ' + TOTAL;
+}
+
+function copyCode(btn) {
+  const text = btn.closest('.code-block').querySelector('pre').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1800);
+  });
+}
+
+buildChecklists();
+</script>
+</body>
+</html>
