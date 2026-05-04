@@ -1,14 +1,9 @@
-# Function in py and concepts of functions 
+# basics function activity 
+def PercentageCalc(Total,part):
+    temp = (part/Total)*100
+    return temp
 
-# basic fun def function_name(para):
-def greet(name):
-    return f"hello mr user {name}"
-
-def add(a,b):
-    return (a+b)
-
-print(add(10,20))
-print(greet('Deepak'))
-print(greet.__doc__)
-
-
+total = int(input("Enter the totla "))
+Part = int(input("Enter the Part "))
+Percentage  = PercentageCalc(total,Part)
+print(f"This is your percentage : {Percentage}")
