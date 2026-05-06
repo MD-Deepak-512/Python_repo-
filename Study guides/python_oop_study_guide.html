@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python OOP — Complete Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════
+   ROOT & RESET
+══════════════════════════════════════ */
+:root {
+  --bg:         #f5f0e8;
+  --paper:      #faf7f2;
+  --ink:        #1e1b14;
+  --ink-soft:   #4a4035;
+  --ink-faint:  #8a7d6a;
+  --rule:       #ddd5c4;
+  --accent:     #c0392b;
+  --accent2:    #2980b9;
+  --accent3:    #27ae60;
+  --gold:       #d4a017;
+  --highlight:  #fff3cd;
+  --code-bg:    #1a1a2e;
+  --code-text:  #cdd6f4;
+  --shadow:     rgba(30,27,20,0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.75;
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(180,160,130,0.15) 28px);
+  min-height: 100vh;
+}
+
+/* ══════════════════════════════════════
+   STICKY PROGRESS BAR
+══════════════════════════════════════ */
+#progress-bar-container {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  background: var(--paper);
+  border-bottom: 2px solid var(--rule);
+  box-shadow: 0 2px 16px var(--shadow);
+  padding: 10px 0 0;
+}
+
+.progress-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 24px 10px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.progress-label {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  min-width: 110px;
+}
+
+.progress-track {
+  flex: 1;
+  height: 10px;
+  background: var(--rule);
+  border-radius: 100px;
+  overflow: hidden;
+  position: relative;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--gold) 60%, var(--accent3) 100%);
+  border-radius: 100px;
+  transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  position: relative;
+}
+
+.progress-fill::after {
+  content: '';
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 20px;
+  background: rgba(255,255,255,0.4);
+  border-radius: 100px;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0%,100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+
+.progress-pct {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+  min-width: 38px;
+  text-align: right;
+}
+
+/* ══════════════════════════════════════
+   LAYOUT
+══════════════════════════════════════ */
+.page-wrap {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 120px 24px 80px;
+}
+
+/* ══════════════════════════════════════
+   HERO / TITLE
+══════════════════════════════════════ */
+.hero {
+  text-align: center;
+  padding: 48px 0 56px;
+  border-bottom: 3px double var(--rule);
+  margin-bottom: 56px;
+  position: relative;
+}
+
+.hero-eyebrow {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.hero-eyebrow::before,
+.hero-eyebrow::after {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 1px;
+  background: var(--rule);
+}
+
+.hero h1 {
+  font-family: 'Lora', serif;
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+
+.hero h1 em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.hero-sub {
+  font-size: 1rem;
+  color: var(--ink-soft);
+  max-width: 500px;
+  margin: 0 auto 28px;
+  font-weight: 300;
+}
+
+.hero-meta {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.hero-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--ink-faint);
+  font-family: 'Fira Code', monospace;
+}
+
+.hero-badge span {
+  width: 8px; height: 8px; border-radius: 50%;
+}
+
+.badge-red   { background: var(--accent); }
+.badge-blue  { background: var(--accent2); }
+.badge-green { background: var(--accent3); }
+
+/* ══════════════════════════════════════
+   TABLE OF CONTENTS
+══════════════════════════════════════ */
+.toc {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-left: 5px solid var(--gold);
+  border-radius: 4px;
+  padding: 28px 32px;
+  margin-bottom: 56px;
+  box-shadow: 4px 4px 0 rgba(212,160,23,0.15);
+}
+
+.toc-title {
+  font-family: 'Lora', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.toc-title::before { content: '📚'; font-size: 1.2rem; }
+
+.toc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 6px 24px;
+}
+
+.toc-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  padding: 4px 0;
+  border-bottom: 1px dashed transparent;
+  transition: all 0.2s;
+}
+
+.toc-item:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.toc-num {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+  min-width: 22px;
+}
+
+/* ══════════════════════════════════════
+   CHAPTER / SECTION
+══════════════════════════════════════ */
+.chapter {
+  margin-bottom: 72px;
+  scroll-margin-top: 100px;
+}
+
+.chapter-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 28px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--rule);
+}
+
+.chapter-num {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 4px 10px;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+.chapter-title-wrap {}
+
+.chapter-icon { font-size: 1.8rem; margin-bottom: 4px; }
+
+.chapter h2 {
+  font-family: 'Lora', serif;
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.chapter-tag {
+  display: inline-block;
+  margin-top: 6px;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.68rem;
+  padding: 2px 10px;
+  border-radius: 100px;
+  color: white;
+}
+
+/* ══════════════════════════════════════
+   BODY CONTENT
+══════════════════════════════════════ */
+.chapter p {
+  font-size: 0.97rem;
+  color: var(--ink-soft);
+  margin-bottom: 18px;
+  line-height: 1.85;
+}
+
+.chapter p strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* DEFINITION BOX */
+.definition {
+  background: var(--highlight);
+  border-left: 4px solid var(--gold);
+  border-radius: 0 6px 6px 0;
+  padding: 16px 20px;
+  margin: 20px 0;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+
+.definition strong {
+  color: var(--ink);
+  font-family: 'Lora', serif;
+  font-size: 1rem;
+}
+
+/* KEY POINTS */
+.key-list {
+  list-style: none;
+  margin: 16px 0 24px;
+}
+
+.key-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--rule);
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+
+.key-list li:last-child { border-bottom: none; }
+
+.key-list li::before {
+  content: '▸';
+  color: var(--accent);
+  font-size: 0.75rem;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+/* SUBSECTION HEADING */
+.sub-heading {
+  font-family: 'Lora', serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 28px 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sub-heading::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+/* ══════════════════════════════════════
+   CODE BLOCKS
+══════════════════════════════════════ */
+.code-wrap {
+  margin: 20px 0;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  position: relative;
+}
+
+.code-header {
+  background: #13131f;
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.copy-btn {
+  margin-left: auto;
+  margin-right: 8px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: #9399b2;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.65rem;
+  padding: 3px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.5px;
+}
+.copy-btn:hover { background: rgba(255,255,255,0.16); color: #cdd6f4; }
+.copy-btn.copied { color: #a6e3a1; border-color: #a6e3a1; }
+
+.dot { width: 12px; height: 12px; border-radius: 50%; }
+.dot-r { background: #ff5f57; }
+.dot-y { background: #ffbd2e; }
+.dot-g { background: #28c840; }
+
+.code-filename {
+  margin-left: auto;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.7rem;
+  color: #565672;
+  padding-left: 8px;
+}
+
+.code-block {
+  background: var(--code-bg);
+  padding: 22px 24px;
+  overflow-x: auto;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.82rem;
+  line-height: 1.75;
+  color: var(--code-text);
+  white-space: pre;
+  tab-size: 4;
+  -moz-tab-size: 4;
+  counter-reset: line;
+}
+
+/* Syntax colors */
+.kw  { color: #cba6f7; }   /* keywords */
+.cls { color: #f9e2af; }   /* class names */
+.fn  { color: #89dceb; }   /* functions */
+.st  { color: #a6e3a1; }   /* strings */
+.cm  { color: #585b70; font-style: italic; } /* comments */
+.nm  { color: #fab387; }   /* numbers */
+.sf  { color: #89b4fa; }   /* self */
+.dc  { color: #f38ba8; }   /* decorator */
+.bi  { color: #74c7ec; }   /* builtins */
+
+/* ══════════════════════════════════════
+   INFO / WARNING / TIP BOXES
+══════════════════════════════════════ */
+.callout {
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin: 20px 0;
+  font-size: 0.88rem;
+  line-height: 1.75;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.callout-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 2px; }
+.callout-body { flex: 1; color: var(--ink-soft); }
+.callout-body strong { color: var(--ink); display: block; margin-bottom: 4px; }
+
+.callout.tip    { background: #eef9f0; border: 1px solid #b7e4c3; }
+.callout.note   { background: #eaf3fb; border: 1px solid #aacce8; }
+.callout.warn   { background: #fef9e7; border: 1px solid #f5cba7; }
+
+/* ══════════════════════════════════════
+   COMPARISON TABLE
+══════════════════════════════════════ */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 0.85rem;
+  box-shadow: 0 2px 10px var(--shadow);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.compare-table th {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 600;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.78rem;
+  letter-spacing: 1px;
+}
+
+.compare-table td {
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-soft);
+  vertical-align: top;
+  line-height: 1.6;
+}
+
+.compare-table tr:last-child td { border-bottom: none; }
+.compare-table tr:nth-child(even) td { background: rgba(0,0,0,0.02); }
+
+/* ══════════════════════════════════════
+   CONCEPT CARDS (inline)
+══════════════════════════════════════ */
+.concept-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.concept-card {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 16px;
+  font-size: 0.83rem;
+}
+
+.concept-card-title {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.concept-card p { color: var(--ink-soft); font-size: 0.8rem; margin: 0; }
+
+/* ══════════════════════════════════════
+   CHAPTER DIVIDER
+══════════════════════════════════════ */
+.divider {
+  text-align: center;
+  color: var(--rule);
+  font-size: 1.4rem;
+  margin: 48px 0;
+  letter-spacing: 12px;
+}
+
+/* ══════════════════════════════════════
+   FOOTER
+══════════════════════════════════════ */
+footer {
+  text-align: center;
+  padding: 40px 24px;
+  border-top: 2px double var(--rule);
+  color: var(--ink-faint);
+  font-size: 0.8rem;
+  font-family: 'Fira Code', monospace;
+  letter-spacing: 1px;
+}
+
+/* ══════════════════════════════════════
+   SCROLL PROGRESS TRACKER
+══════════════════════════════════════ */
+#scroll-progress {
+  position: fixed;
+  top: 0; left: 0;
+  height: 3px;
+  background: var(--accent);
+  z-index: 9999;
+  width: 0%;
+  transition: width 0.1s linear;
+}
+
+/* ══════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════ */
+@media (max-width: 600px) {
+  .chapter-header { flex-direction: column; gap: 8px; }
+  .toc-grid { grid-template-columns: 1fr; }
+  .concept-grid { grid-template-columns: 1fr 1fr; }
+  .hero h1 { font-size: 2rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Scroll Progress Line -->
+<div id="scroll-progress"></div>
+
+<!-- ═══════════════════════════════════
+     STICKY PROGRESS BAR
+═══════════════════════════════════ -->
+<div id="progress-bar-container">
+  <div class="progress-inner">
+    <span class="progress-label" id="prog-label">0 of 10 topics</span>
+    <div class="progress-track">
+      <div class="progress-fill" id="prog-fill"></div>
+    </div>
+    <span class="progress-pct" id="prog-pct">0%</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     PAGE CONTENT
+═══════════════════════════════════ -->
+<div class="page-wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">Complete Study Guide</div>
+    <h1>Object-Oriented<br>Programming in <em>Python</em></h1>
+    <p class="hero-sub">A thorough, beginner-to-advanced guide covering every OOP concept with examples, explanations, and code.</p>
+    <div class="hero-meta">
+      <span class="hero-badge"><span class="badge-red"></span> 10 Core Concepts</span>
+      <span class="hero-badge"><span class="badge-blue"></span> 30+ Code Examples</span>
+      <span class="hero-badge"><span class="badge-green"></span> Python 3.x</span>
+    </div>
+  </div>
+
+  <!-- TABLE OF CONTENTS -->
+  <div class="toc">
+    <div class="toc-title">Table of Contents</div>
+    <div class="toc-grid">
+      <a class="toc-item" href="#ch1"><span class="toc-num">01</span> Classes &amp; Objects</a>
+      <a class="toc-item" href="#ch2"><span class="toc-num">02</span> Encapsulation</a>
+      <a class="toc-item" href="#ch3"><span class="toc-num">03</span> Inheritance</a>
+      <a class="toc-item" href="#ch4"><span class="toc-num">04</span> Polymorphism</a>
+      <a class="toc-item" href="#ch5"><span class="toc-num">05</span> Abstraction</a>
+      <a class="toc-item" href="#ch6"><span class="toc-num">06</span> Dunder / Magic Methods</a>
+      <a class="toc-item" href="#ch7"><span class="toc-num">07</span> Class &amp; Static Methods</a>
+      <a class="toc-item" href="#ch8"><span class="toc-num">08</span> Multiple Inheritance &amp; MRO</a>
+      <a class="toc-item" href="#ch9"><span class="toc-num">09</span> Properties &amp; Descriptors</a>
+      <a class="toc-item" href="#ch10"><span class="toc-num">10</span> Dataclasses &amp; __slots__</a>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════
+       CHAPTER 1 — CLASSES & OBJECTS
+  ════════════════════════════ -->
+  <div class="chapter" id="ch1" data-chapter="1">
+    <div class="chapter-header">
+      <div><div class="chapter-num">Chapter 01</div></div>
+      <div class="chapter-title-wrap">
+        <div class="chapter-icon">🏛️</div>
+        <h2>Classes &amp; Objects</h2>
+        <span class="chapter-tag" style="background:var(--accent)">Foundational</span>
+      </div>
+    </div>
+
+    <div class="definition">
+      <strong>Definition:</strong> A <strong>class</strong> is a blueprint or template that defines the structure and behavior of objects. An <strong>object</strong> (or instance) is a concrete realization of that blueprint — it exists in memory and holds its own data.
+    </div>
+
+    <p>Everything in Python is an object — integers, strings, lists, and even functions. When you define a class, you're creating a new type. You can then create as many objects (instances) of that type as you need, each with its own independent state.</p>
+
+    <div class="sub-heading">Anatomy of a Class</div>
+
+    <ul class="key-list">
+      <li><strong>Class Attribute</strong> — Shared across all instances. Defined directly inside the class body.</li>
+      <li><strong>Instance Attribute</strong> — Unique to each object. Defined inside <code>__init__</code> using <code>self</code>.</li>
+      <li><strong>Method</strong> — A function defined inside a class that operates on instances.</li>
+      <li><strong>Constructor (<code>__init__</code>)</strong> — Called automatically when a new object is created.</li>
+      <li><strong><code>self</code></strong> — The first parameter of every instance method; refers to the current object.</li>
+    </ul>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+        <span class="code-filename">classes_objects.py</span>
+      </div>
+      <div class="code-block"><span class="cm"># Define a class — the blueprint</span>
+<span class="kw">class</span> <span class="cls">Dog</span>:
+
+    <span class="cm"># Class attribute — shared by ALL instances</span>
+    species = <span class="st">"Canis lupus familiaris"</span>
+
+    <span class="cm"># Constructor — runs automatically at creation</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, name, breed, age):
+        <span class="cm"># Instance attributes — unique to each dog</span>
+        <span class="sf">self</span>.name  = name
+        <span class="sf">self</span>.breed = breed
+        <span class="sf">self</span>.age   = age
+
+    <span class="cm"># Instance method</span>
+    <span class="kw">def</span> <span class="fn">bark</span>(<span class="sf">self</span>):
+        <span class="kw">return</span> <span class="st">f"<span class="sf">{self.name}</span> says: Woof!"</span>
+
+    <span class="kw">def</span> <span class="fn">info</span>(<span class="sf">self</span>):
+        <span class="kw">return</span> <span class="st">f"<span class="sf">{self.name}</span> is a <span class="sf">{self.age}</span>-year-old <span class="sf">{self.breed}</span>."</span>
+
+
+<span class="cm"># Creating objects (instances)</span>
+dog1 = <span class="cls">Dog</span>(<span class="st">"Rex"</span>,   <span class="st">"German Shepherd"</span>, <span class="nm">3</span>)
+dog2 = <span class="cls">Dog</span>(<span class="st">"Bella"</span>, <span class="st">"Golden Retriever"</span>, <span class="nm">5</span>)
+
+<span class="bi">print</span>(dog1.bark())          <span class="cm"># Rex says: Woof!</span>
+<span class="bi">print</span>(dog2.info())          <span class="cm"># Bella is a 5-year-old Golden Retriever.</span>
+<span class="bi">print</span>(dog1.species)         <span class="cm"># Canis lupus familiaris  (shared)</span>
+<span class="bi">print</span>(<span class="bi">type</span>(dog1))           <span class="cm"># &lt;class '__main__.Dog'&gt;</span>
+<span class="bi">print</span>(<span class="bi">isinstance</span>(dog1, <span class="cls">Dog</span>)) <span class="cm"># True</span></div>
+    </div>
+
+    <div class="callout note">
+      <span class="callout-icon">💡</span>
+      <div class="callout-body">
+        <strong>Remember:</strong> <code>self</code> is not a keyword — it's just a convention. You could name it anything, but <code>self</code> is universally used in Python and you should always stick with it for readability.
+      </div>
+    </div>
+  </div>
+
+  <div class="divider">· · ·</div>
+
+  <!-- ════════════════════════════
+       CHAPTER 2 — ENCAPSULATION
+  ════════════════════════════ -->
+  <div class="chapter" id="ch2" data-chapter="2">
+    <div class="chapter-header">
+      <div><div class="chapter-num">Chapter 02</div></div>
+      <div class="chapter-title-wrap">
+        <div class="chapter-icon">🔒</div>
+        <h2>Encapsulation</h2>
+        <span class="chapter-tag" style="background:var(--accent2)">Data Protection</span>
+      </div>
+    </div>
+
+    <div class="definition">
+      <strong>Definition:</strong> Encapsulation is the bundling of data (attributes) and the methods that operate on that data into a single unit (the class), while <strong>restricting direct access</strong> to some of the object's components to protect internal state.
+    </div>
+
+    <p>Python uses naming conventions to indicate access levels. Unlike Java or C++, Python doesn't enforce true private access — instead, it relies on conventions and a technique called <strong>name mangling</strong>.</p>
+
+    <div class="sub-heading">Access Levels in Python</div>
+
+    <table class="compare-table">
+      <tr>
+        <th>Prefix</th>
+        <th>Name</th>
+        <th>Convention</th>
+        <th>Accessible From</th>
+      </tr>
+      <tr>
+        <td><code>name</code></td>
+        <td>Public</td>
+        <td>No restriction</td>
+        <td>Anywhere</td>
+      </tr>
+      <tr>
+        <td><code>_name</code></td>
+        <td>Protected</td>
+        <td>Convention only — "internal use"</td>
+        <td>Class &amp; subclasses (by convention)</td>
+      </tr>
+      <tr>
+        <td><code>__name</code></td>
+        <td>Private</td>
+        <td>Name mangling enforced</td>
+        <td>Only within the class</td>
+      </tr>
+    </table>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+        <span class="code-filename">encapsulation.py</span>
+      </div>
+      <div class="code-block"><span class="kw">class</span> <span class="cls">BankAccount</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, owner, balance):
+        <span class="sf">self</span>.owner      = owner        <span class="cm"># public</span>
+        <span class="sf">self</span>._bank_name = <span class="st">"PyBank"</span>    <span class="cm"># protected (convention)</span>
+        <span class="sf">self</span>.__balance  = balance      <span class="cm"># private (name mangled)</span>
+
+    <span class="cm"># Getter method</span>
+    <span class="kw">def</span> <span class="fn">get_balance</span>(<span class="sf">self</span>):
+        <span class="kw">return</span> <span class="sf">self</span>.__balance
+
+    <span class="cm"># Setter with validation</span>
+    <span class="kw">def</span> <span class="fn">deposit</span>(<span class="sf">self</span>, amount):
+        <span class="kw">if</span> amount > <span class="nm">0</span>:
+            <span class="sf">self</span>.__balance += amount
+            <span class="kw">return</span> <span class="st">f"Deposited ₹<span class="sf">{amount}</span>. New balance: ₹<span class="sf">{self.__balance}</span>"</span>
+        <span class="kw">raise</span> <span class="cls">ValueError</span>(<span class="st">"Deposit amount must be positive!"</span>)
+
+    <span class="kw">def</span> <span class="fn">withdraw</span>(<span class="sf">self</span>, amount):
+        <span class="kw">if</span> amount > <span class="sf">self</span>.__balance:
+            <span class="kw">raise</span> <span class="cls">ValueError</span>(<span class="st">"Insufficient funds!"</span>)
+        <span class="sf">self</span>.__balance -= amount
+        <span class="kw">return</span> <span class="st">f"Withdrawn ₹<span class="sf">{amount}</span>"</span>
+
+
+acc = <span class="cls">BankAccount</span>(<span class="st">"Alice"</span>, <span class="nm">10000</span>)
+<span class="bi">print</span>(acc.owner)           <span class="cm"># Alice     ✓ public</span>
+<span class="bi">print</span>(acc._bank_name)      <span class="cm"># PyBank    ✓ accessible but discouraged</span>
+<span class="bi">print</span>(acc.get_balance())   <span class="cm"># 10000     ✓ through getter</span>
+<span class="bi">print</span>(acc.deposit(<span class="nm">5000</span>))  <span class="cm"># Deposited ₹5000. New balance: ₹15000</span>
+
+<span class="cm"># acc.__balance  → AttributeError! Name is mangled to _BankAccount__balance</span>
+<span class="bi">print</span>(acc._BankAccount__balance)  <span class="cm"># 15000 (not recommended!)</span>
+
+<span class="cm"># Pythonic way — use @property (covered in Chapter 9)</span></div>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-icon">✅</span>
+      <div class="callout-body">
+        <strong>Best Practice:</strong> Prefer <code>@property</code> decorators over explicit getter/setter methods in modern Python. They give you the clean attribute-access syntax while still running validation code behind the scenes.
+      </div>
+    </div>
+  </div>
+
+  <div class="divider">· · ·</div>
+
+  <!-- ════════════════════════════
+       CHAPTER 3 — INHERITANCE
+  ════════════════════════════ -->
+  <div class="chapter" id="ch3" data-chapter="3">
+    <div class="chapter-header">
+      <div><div class="chapter-num">Chapter 03</div></div>
+      <div class="chapter-title-wrap">
+        <div class="chapter-icon">🧬</div>
+        <h2>Inheritance</h2>
+        <span class="chapter-tag" style="background:#8e44ad">IS-A Relationship</span>
+      </div>
+    </div>
+
+    <div class="definition">
+      <strong>Definition:</strong> Inheritance allows a class (the <strong>child</strong> or <strong>subclass</strong>) to acquire the attributes and methods of another class (the <strong>parent</strong> or <strong>superclass</strong>). It promotes code reuse and models "is-a" relationships.
+    </div>
+
+    <p>When you say <code>class Cat(Animal)</code>, you're saying a Cat <em>is-a</em> Animal. The Cat automatically gets all of Animal's methods and attributes, and can override or extend them.</p>
+
+    <div class="sub-heading">Types of Inheritance</div>
+
+    <div class="concept-grid">
+      <div class="concept-card">
+        <div class="concept-card-title" style="color:var(--accent)">Single</div>
+        <p>One child inherits from one parent. The simplest and most common.</p>
+      </div>
+      <div class="concept-card">
+        <div class="concept-card-title" style="color:var(--accent2)">Multilevel</div>
+        <p>A chain: Grandparent → Parent → Child. Each level inherits from above.</p>
+      </div>
+      <div class="concept-card">
+        <div class="concept-card-title" style="color:var(--accent3)">Hierarchical</div>
+        <p>Multiple children inherit from one parent class.</p>
+      </div>
+      <div class="concept-card">
+        <div class="concept-card-title" style="color:var(--gold)">Multiple</div>
+        <p>One child inherits from two or more parent classes simultaneously.</p>
+      </div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+        <span class="code-filename">inheritance.py</span>
+      </div>
+      <div class="code-block"><span class="cm"># Parent (Base) class</span>
+<span class="kw">class</span> <span class="cls">Animal</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, name, sound):
+        <span class="sf">self</span>.name  = name
+        <span class="sf">self</span>.sound = sound
+
+    <span class="kw">def</span> <span class="fn">speak</span>(<span class="sf">self</span>):
+        <span class="kw">return</span> <span class="st">f"<span class="sf">{self.name}</span> says '<span class="sf">{self.sound}</span>'"</span>
+
+    <span class="kw">def</span> <span class="fn">breathe</span>(<span class="sf">self</span>):
+        <span class="kw">return</span> <span class="st">f"<span class="sf">{self.name}</span> breathes air."</span>
+
+
+<span class="cm"># Child class — inherits Animal</span>
+<span class="kw">class</span> <span class="cls">Dog</span>(<span class="cls">Animal</span>):
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, name, breed):
+        <span class="bi">super</span>().__init__(name, <span class="st">"Woof"</span>)  <span class="cm"># call parent __init__</span>
+        <span class="sf">self</span>.breed = breed
+
+    <span class="kw">def</span> <span class="fn">fetch</span>(<span class="sf">self</span>):           <span class="cm"># new method</span>
+        <span class="kw">return</span> <span class="st">f"<span class="sf">{self.name}</span> fetches the ball!"</span>
+
+
+<span class="cm"># Another child — overrides speak()</span>
+<span class="kw">class</span> <span class="cls">Cat</span>(<span class="cls">Animal</span>):
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, name, indoor=<span class="kw">True</span>):
+        <span class="bi">super</span>().__init__(name, <span class="st">"Meow"</span>)
+        <span class="sf">self</span>.indoor = indoor
+
+    <span class="kw">def</span> <span class="fn">speak</span>(<span class="sf">self</span>):            <span class="cm"># METHOD OVERRIDE</span>
+        <span class="kw">return</span> <span class="st">f"<span class="sf">{self.name}</span> purrs... Meow! 🐱"</span>
+
+
+<span class="cm"># Multilevel: Puppy → Dog → Animal</span>
+<span class="kw">class</span> <span class="cls">Puppy</span>(<span class="cls">Dog</span>):
+    <span class="kw">def</span> <span class="fn">speak</span>(<span class="sf">self</span>):
+        <span class="kw">return</span> <span class="st">f"<span class="sf">{self.name}</span> says: Yip yip! 🐶"</span>
+
+
+<span class="cm"># Testing inheritance</span>
+dog   = <span class="cls">Dog</span>(<span class="st">"Rex"</span>, <span class="st">"Labrador"</span>)
+cat   = <span class="cls">Cat</span>(<span class="st">"Whiskers"</span>)
+puppy = <span class="cls">Puppy</span>(<span class="st">"Tiny"</span>, <span class="st">"Poodle"</span>)
+
+<span class="bi">print</span>(dog.speak())            <span class="cm"># Rex says 'Woof'</span>
+<span class="bi">print</span>(dog.breathe())          <span class="cm"># Rex breathes air.  (inherited!)</span>
+<span class="bi">print</span>(cat.speak())            <span class="cm"># Whiskers purrs... Meow! 🐱</span>
+<span class="bi">print</span>(puppy.speak())          <span class="cm"># Tiny says: Yip yip! 🐶</span>
+<span class="bi">print</span>(puppy.fetch())          <span class="cm"># Tiny fetches the ball! (from Dog)</span>
+
+<span class="cm"># Checking relationships</span>
+<span class="bi">print</span>(<span class="bi">isinstance</span>(puppy, <span class="cls">Dog</span>))     <span class="cm"># True</span>
+<span class="bi">print</span>(<span class="bi">isinstance</span>(puppy, <span class="cls">Animal</span>))  <span class="cm"># True</span>
+<span class="bi">print</span>(<span class="bi">issubclass</span>(<span class="cls">Dog</span>, <span class="cls">Animal</span>))    <span class="cm"># True</span></div>
+    </div>
+
+    <div class="callout warn">
+      <span class="callout-icon">⚠️</span>
+      <div class="callout-body">
+        <strong>Use super() always:</strong> When overriding <code>__init__</code>, always call <code>super().__init__(...)</code> to ensure the parent class initializes correctly. Forgetting this is a common bug.
+      </div>
+    </div>
+  </div>
+
+  <div class="divider">· · ·</div>
+
+  <!-- ════════════════════════════
+       CHAPTER 4 — POLYMORPHISM
+  ════════════════════════════ -->
+  <div class="chapter" id="ch4" data-chapter="4">
+    <div class="chapter-header">
+      <div><div class="chapter-num">Chapter 04</div></div>
+      <div class="chapter-title-wrap">
+        <div class="chapter-icon">🎭</div>
+        <h2>Polymorphism</h2>
+        <span class="chapter-tag" style="background:#c0392b">Many Forms</span>
+      </div>
+    </div>
+
+    <div class="definition">
+      <strong>Definition:</strong> Polymorphism (Greek: "many forms") allows the same interface — the same method name — to behave differently depending on the object it's called on. One name, many behaviors.
+    </div>
+
+    <p>Polymorphism in Python comes in two main flavors: <strong>method overriding</strong> (subclass redefines parent method) and <strong>duck typing</strong> ("if it walks like a duck and quacks like a duck, it's a duck").</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+        <span class="code-filename">polymorphism.py</span>
+      </div>
+      <div class="code-block"><span class="cm"># ── Method Overriding Polymorphism ──────────────────</span>
+<span class="kw">class</span> <span class="cls">Shape</span>:
+    <span class="kw">def</span> <span class="fn">area</span>(<span class="sf">self</span>):
+        <span class="kw">return</span> <span class="nm">0</span>
+
+    <span class="kw">def</span> <span class="fn">describe</span>(<span class="sf">self</span>):
+        <span class="kw">return</span> <span class="st">f"I am a shape with area = <span class="sf">{self.area():.2f}</span>"</span>
+
+
+<span class="kw">class</span> <span class="cls">Circle</span>(<span class="cls">Shape</span>):
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, radius):
+        <span class="sf">self</span>.radius = radius
+
+    <span class="kw">def</span> <span class="fn">area</span>(<span class="sf">self</span>):                       <span class="cm"># overrides Shape.area</span>
+        <span class="kw">return</span> <span class="nm">3.14159</span> * <span class="sf">self</span>.radius ** <span class="nm">2</span>
+
+
+<span class="kw">class</span> <span class="cls">Rectangle</span>(<span class="cls">Shape</span>):
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, w, h):
+        <span class="sf">self</span>.w, <span class="sf">self</span>.h = w, h
+
+    <span class="kw">def</span> <span class="fn">area</span>(<span class="sf">self</span>):
+        <span class="kw">return</span> <span class="sf">self</span>.w * <span class="sf">self</span>.h
+
+
+<span class="kw">class</span> <span class="cls">Triangle</span>(<span class="cls">Shape</span>):
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, base, height):
+        <span class="sf">self</span>.base, <span class="sf">self</span>.height = base, height
+
+    <span class="kw">def</span> <span class="fn">area</span>(<span class="sf">self</span>):
+        <span class="kw">return</span> <span class="nm">0.5</span> * <span class="sf">self</span>.base * <span class="sf">self</span>.height
+
+
+<span class="cm"># Polymorphic behavior — same loop, different results</span>
+shapes = [<span class="cls">Circle</span>(<span class="nm">7</span>), <span class="cls">Rectangle</span>(<span class="nm">4</span>, <span class="nm">6</span>), <span class="cls">Triangle</span>(<span class="nm">3</span>, <span class="nm">8</span>)]
+
+<span class="kw">for</span> shape <span class="kw">in</span> shapes:
+    <span class="bi">print</span>(shape.describe())
+<span class="cm"># I am a shape with area = 153.94</span>
+<span class="cm"># I am a shape with area = 24.00</span>
+<span class="cm"># I am a shape with area = 12.00</span>
+
+
+<span class="cm"># ── Duck Typing Polymorphism ────────────────────────</span>
+<span class="cm"># These classes have NO inheritance relationship</span>
+<span class="kw">class</span> <span class="cls">Duck</span>:
+    <span class="kw">def</span> <span class="fn">sound</span>(<span class="sf">self</span>): <span class="kw">return</span> <span class="st">"Quack!"</span>
+
+<span class="kw">class</span> <span class="cls">Person</span>:
+    <span class="kw">def</span> <span class="fn">sound</span>(<span class="sf">self</span>): <span class="kw">return</span> <span class="st">"I'm quacking like a duck!"</span>
+
+<span class="kw">def</span> <span class="fn">make_it_quack</span>(obj):        <span class="cm"># accepts anything with .sound()</span>
+    <span class="bi">print</span>(obj.sound())
+
+<span class="fn">make_it_quack</span>(<span class="cls">Duck</span>())         <span class="cm"># Quack!</span>
+<span class="fn">make_it_quack</span>(<span class="cls">Person</span>())       <span class="cm"># I'm quacking like a duck!</span>
+
+
+<span class="cm"># ── Operator Overloading ──────────────────────────</span>
+<span class="kw">class</span> <span class="cls">Vector</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, x, y):
+        <span class="sf">self</span>.x, <span class="sf">self</span>.y = x, y
+
+    <span class="kw">def</span> <span class="fn">__add__</span>(<span class="sf">self</span>, other):    <span class="cm"># overloads +</span>
+        <span class="kw">return</span> <span class="cls">Vector</span>(<span class="sf">self</span>.x + other.x, <span class="sf">self</span>.y + other.y)
+
+    <span class="kw">def</span> <span class="fn">__str__</span>(<span class="sf">self</span>):
+        <span class="kw">return</span> <span class="st">f"Vector(<span class="sf">{self.x}</span>, <span class="sf">{self.y}</span>)"</span>
+
+v = <span class="cls">Vector</span>(<span class="nm">1</span>, <span class="nm">2</span>) + <span class="cls">Vector</span>(<span class="nm">3</span>, <span class="nm">4</span>)
+<span class="bi">print</span>(v)  <span class="cm"># Vector(4, 6)</span></div>
+    </div>
+  </div>
+
+  <div class="divider">· · ·</div>
+
+  <!-- ════════════════════════════
+       CHAPTER 5 — ABSTRACTION
+  ════════════════════════════ -->
+  <div class="chapter" id="ch5" data-chapter="5">
+    <div class="chapter-header">
+      <div><div class="chapter-num">Chapter 05</div></div>
+      <div class="chapter-title-wrap">
+        <div class="chapter-icon">🎨</div>
+        <h2>Abstraction</h2>
+        <span class="chapter-tag" style="background:var(--accent3)">Hide Complexity</span>
+      </div>
+    </div>
+
+    <div class="definition">
+      <strong>Definition:</strong> Abstraction means exposing only the <strong>essential features</strong> of an object while hiding the underlying implementation details. In Python, it's enforced using <strong>Abstract Base Classes (ABCs)</strong> from the <code>abc</code> module.
+    </div>
+
+    <ul class="key-list">
+      <li>An <strong>abstract class</strong> cannot be instantiated directly — it serves as a contract.</li>
+      <li><strong><code>@abstractmethod</code></strong> forces every subclass to implement the method.</li>
+      <li>Abstraction separates <em>what</em> a class does from <em>how</em> it does it.</li>
+      <li>It enables you to write generic code that works with any conforming subclass.</li>
+    </ul>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+        <span class="code-filename">abstraction.py</span>
+      </div>
+      <div class="code-block"><span class="kw">from</span> abc <span class="kw">import</span> ABC, abstractmethod
+
+<span class="cm"># Abstract base class — defines the contract</span>
+<span class="kw">class</span> <span class="cls">DatabaseConnector</span>(<span class="cls">ABC</span>):
+
+    <span class="dc">@abstractmethod</span>
+    <span class="kw">def</span> <span class="fn">connect</span>(<span class="sf">self</span>):
+        <span class="st">"""Establish database connection."""</span>
+        <span class="kw">pass</span>
+
+    <span class="dc">@abstractmethod</span>
+    <span class="kw">def</span> <span class="fn">disconnect</span>(<span class="sf">self</span>):
+        <span class="st">"""Close database connection."""</span>
+        <span class="kw">pass</span>
+
+    <span class="dc">@abstractmethod</span>
+    <span class="kw">def</span> <span class="fn">execute_query</span>(<span class="sf">self</span>, query):
+        <span class="st">"""Run a query and return results."""</span>
+        <span class="kw">pass</span>
+
+    <span class="cm"># Concrete method — shared behavior</span>
+    <span class="kw">def</span> <span class="fn">run</span>(<span class="sf">self</span>, query):
+        <span class="sf">self</span>.connect()
+        result = <span class="sf">self</span>.execute_query(query)
+        <span class="sf">self</span>.disconnect()
+        <span class="kw">return</span> result
+
+
+<span class="cm"># Concrete subclass — must implement all abstract methods</span>
+<span class="kw">class</span> <span class="cls">MySQLConnector</span>(<span class="cls">DatabaseConnector</span>):
+    <span class="kw">def</span> <span class="fn">connect</span>(<span class="sf">self</span>):
+        <span class="bi">print</span>(<span class="st">"Connecting to MySQL..."</span>)
+
+    <span class="kw">def</span> <span class="fn">disconnect</span>(<span class="sf">self</span>):
+        <span class="bi">print</span>(<span class="st">"Disconnecting MySQL."</span>)
+
+    <span class="kw">def</span> <span class="fn">execute_query</span>(<span class="sf">self</span>, query):
+        <span class="kw">return</span> <span class="st">f"MySQL result for: <span class="sf">{query}</span>"</span>
+
+
+<span class="kw">class</span> <span class="cls">PostgreSQLConnector</span>(<span class="cls">DatabaseConnector</span>):
+    <span class="kw">def</span> <span class="fn">connect</span>(<span class="sf">self</span>):
+        <span class="bi">print</span>(<span class="st">"Connecting to PostgreSQL..."</span>)
+
+    <span class="kw">def</span> <span class="fn">disconnect</span>(<span class="sf">self</span>):
+        <span class="bi">print</span>(<span class="st">"Disconnecting PostgreSQL."</span>)
+
+    <span class="kw">def</span> <span class="fn">execute_query</span>(<span class="sf">self</span>, query):
+        <span class="kw">return</span> <span class="st">f"PG result for: <span class="sf">{query}</span>"</span>
+
+
+<span class="cm"># Cannot instantiate abstract class!</span>
+<span class="cm"># db = DatabaseConnector()  → TypeError</span>
+
+mysql = <span class="cls">MySQLConnector</span>()
+<span class="bi">print</span>(mysql.run(<span class="st">"SELECT * FROM users"</span>))
+<span class="cm"># Connecting to MySQL...</span>
+<span class="cm"># MySQL result for: SELECT * FROM users</span>
+<span class="cm"># Disconnecting MySQL.</span></div>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-icon">✅</span>
+      <div class="callout-body">
+        <strong>Abstraction vs Encapsulation:</strong> Encapsulation is about <em>hiding data</em>. Abstraction is about <em>hiding complexity</em>. They're complementary — both make your code safer and cleaner.
+      </div>
+    </div>
+  </div>
+
+  <div class="divider">· · ·</div>
+
+  <!-- ════════════════════════════
+       CHAPTER 6 — DUNDER METHODS
+  ════════════════════════════ -->
+  <div class="chapter" id="ch6" data-chapter="6">
+    <div class="chapter-header">
+      <div><div class="chapter-num">Chapter 06</div></div>
+      <div class="chapter-title-wrap">
+        <div class="chapter-icon">⚡</div>
+        <h2>Dunder / Magic Methods</h2>
+        <span class="chapter-tag" style="background:#d4a017;color:#1e1b14">__special__</span>
+      </div>
+    </div>
+
+    <div class="definition">
+      <strong>Definition:</strong> Dunder (double underscore) methods, also called <em>magic</em> or <em>special</em> methods, are Python's protocol for making your classes integrate with built-in syntax — <code>print()</code>, <code>len()</code>, arithmetic operators, comparisons, and more.
+    </div>
+
+    <div class="sub-heading">Common Dunder Methods</div>
+
+    <table class="compare-table">
+      <tr><th>Method</th><th>Triggered By</th><th>Purpose</th></tr>
+      <tr><td><code>__init__</code></td><td><code>ClassName()</code></td><td>Constructor — initializes instance</td></tr>
+      <tr><td><code>__str__</code></td><td><code>str(obj), print(obj)</code></td><td>Human-readable string</td></tr>
+      <tr><td><code>__repr__</code></td><td><code>repr(obj)</code></td><td>Developer-friendly representation</td></tr>
+      <tr><td><code>__len__</code></td><td><code>len(obj)</code></td><td>Return the "length"</td></tr>
+      <tr><td><code>__add__</code></td><td><code>obj + other</code></td><td>Addition operator</td></tr>
+      <tr><td><code>__eq__</code></td><td><code>obj == other</code></td><td>Equality comparison</td></tr>
+      <tr><td><code>__lt__</code></td><td><code>obj &lt; other</code></td><td>Less-than comparison</td></tr>
+      <tr><td><code>__getitem__</code></td><td><code>obj[key]</code></td><td>Index / key access</td></tr>
+      <tr><td><code>__iter__</code></td><td><code>for x in obj</code></td><td>Make object iterable</td></tr>
+      <tr><td><code>__contains__</code></td><td><code>x in obj</code></td><td>Membership test</td></tr>
+      <tr><td><code>__del__</code></td><td>Object destroyed</td><td>Destructor (cleanup)</td></tr>
+      <tr><td><code>__call__</code></td><td><code>obj()</code></td><td>Call object like a function</td></tr>
+    </table>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+        <span class="code-filename">dunder_methods.py</span>
+      </div>
+      <div class="code-block"><span class="kw">class</span> <span class="cls">ShoppingCart</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>):
+        <span class="sf">self</span>.items = []
+
+    <span class="kw">def</span> <span class="fn">add</span>(<span class="sf">self</span>, name, price):
+        <span class="sf">self</span>.items.append({<span class="st">"name"</span>: name, <span class="st">"price"</span>: price})
+        <span class="kw">return</span> <span class="sf">self</span>               <span class="cm"># enables chaining</span>
+
+    <span class="kw">def</span> <span class="fn">__str__</span>(<span class="sf">self</span>):          <span class="cm"># print(cart)</span>
+        lines = [<span class="st">f"  • {i['name']:20} ₹{i['price']}"</span> <span class="kw">for</span> i <span class="kw">in</span> <span class="sf">self</span>.items]
+        <span class="kw">return</span> <span class="st">"🛒 Cart:\n"</span> + <span class="st">"\n"</span>.join(lines)
+
+    <span class="kw">def</span> <span class="fn">__repr__</span>(<span class="sf">self</span>):         <span class="cm"># repr(cart)</span>
+        <span class="kw">return</span> <span class="st">f"ShoppingCart({len(self.items)} items)"</span>
+
+    <span class="kw">def</span> <span class="fn">__len__</span>(<span class="sf">self</span>):          <span class="cm"># len(cart)</span>
+        <span class="kw">return</span> <span class="bi">len</span>(<span class="sf">self</span>.items)
+
+    <span class="kw">def</span> <span class="fn">__add__</span>(<span class="sf">self</span>, other):   <span class="cm"># cart1 + cart2</span>
+        merged = <span class="cls">ShoppingCart</span>()
+        merged.items = <span class="sf">self</span>.items + other.items
+        <span class="kw">return</span> merged
+
+    <span class="kw">def</span> <span class="fn">__contains__</span>(<span class="sf">self</span>, name):  <span class="cm"># "item" in cart</span>
+        <span class="kw">return</span> <span class="bi">any</span>(i[<span class="st">"name"</span>] == name <span class="kw">for</span> i <span class="kw">in</span> <span class="sf">self</span>.items)
+
+    <span class="kw">def</span> <span class="fn">__iter__</span>(<span class="sf">self</span>):          <span class="cm"># for item in cart</span>
+        <span class="kw">return</span> <span class="bi">iter</span>(<span class="sf">self</span>.items)
+
+    <span class="kw">def</span> <span class="fn">__call__</span>(<span class="sf">self</span>):          <span class="cm"># cart() → total</span>
+        <span class="kw">return</span> <span class="bi">sum</span>(i[<span class="st">"price"</span>] <span class="kw">for</span> i <span class="kw">in</span> <span class="sf">self</span>.items)
+
+
+cart1 = <span class="cls">ShoppingCart</span>()
+cart1.add(<span class="st">"Rice"</span>, <span class="nm">80</span>).add(<span class="st">"Dal"</span>, <span class="nm">120</span>)
+
+cart2 = <span class="cls">ShoppingCart</span>()
+cart2.add(<span class="st">"Bread"</span>, <span class="nm">40</span>)
+
+<span class="bi">print</span>(cart1)               <span class="cm"># __str__</span>
+<span class="bi">print</span>(<span class="bi">len</span>(cart1))          <span class="cm"># 2</span>
+<span class="bi">print</span>(<span class="st">"Rice"</span> <span class="kw">in</span> cart1)    <span class="cm"># True</span>
+<span class="bi">print</span>(cart1())             <span class="cm"># 200  (calls __call__)</span>
+combined = cart1 + cart2
+<span class="bi">print</span>(<span class="bi">len</span>(combined))       <span class="cm"># 3</span></div>
+    </div>
+  </div>
+
+  <div class="divider">· · ·</div>
+
+  <!-- ════════════════════════════
+       CHAPTER 7 — CLASS & STATIC METHODS
+  ════════════════════════════ -->
+  <div class="chapter" id="ch7" data-chapter="7">
+    <div class="chapter-header">
+      <div><div class="chapter-num">Chapter 07</div></div>
+      <div class="chapter-title-wrap">
+        <div class="chapter-icon">🔧</div>
+        <h2>Class &amp; Static Methods</h2>
+        <span class="chapter-tag" style="background:#2980b9">Decorators</span>
+      </div>
+    </div>
+
+    <div class="definition">
+      <strong>Definition:</strong> Besides regular <em>instance methods</em>, Python supports <strong>class methods</strong> (bound to the class itself, not an instance) and <strong>static methods</strong> (independent utility functions that happen to live in the class).
+    </div>
+
+    <table class="compare-table">
+      <tr><th>Type</th><th>Decorator</th><th>1st Arg</th><th>Accesses</th><th>Use Case</th></tr>
+      <tr><td>Instance Method</td><td>none</td><td><code>self</code></td><td>Instance &amp; class</td><td>Regular behavior on objects</td></tr>
+      <tr><td>Class Method</td><td><code>@classmethod</code></td><td><code>cls</code></td><td>Class only</td><td>Alternative constructors, factory methods</td></tr>
+      <tr><td>Static Method</td><td><code>@staticmethod</code></td><td>none</td><td>Neither</td><td>Utility / helper functions</td></tr>
+    </table>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+        <span class="code-filename">class_static_methods.py</span>
+      </div>
+      <div class="code-block"><span class="kw">class</span> <span class="cls">Employee</span>:
+    company    = <span class="st">"TechCorp India"</span>
+    _headcount = <span class="nm">0</span>
+
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, name, salary, dept):
+        <span class="sf">self</span>.name   = name
+        <span class="sf">self</span>.salary = salary
+        <span class="sf">self</span>.dept   = dept
+        <span class="cls">Employee</span>._headcount += <span class="nm">1</span>
+
+    <span class="cm"># ── Instance method ────────────────────────</span>
+    <span class="kw">def</span> <span class="fn">annual_salary</span>(<span class="sf">self</span>):
+        <span class="kw">return</span> <span class="sf">self</span>.salary * <span class="nm">12</span>
+
+    <span class="cm"># ── Class method — alternative constructor ─</span>
+    <span class="dc">@classmethod</span>
+    <span class="kw">def</span> <span class="fn">from_string</span>(cls, emp_string):
+        <span class="st">"""Create Employee from 'name-salary-dept' string."""</span>
+        name, salary, dept = emp_string.split(<span class="st">"-"</span>)
+        <span class="kw">return</span> cls(name, <span class="bi">int</span>(salary), dept)
+
+    <span class="dc">@classmethod</span>
+    <span class="kw">def</span> <span class="fn">headcount</span>(cls):
+        <span class="kw">return</span> <span class="st">f"Total employees: <span class="sf">{cls._headcount}</span>"</span>
+
+    <span class="cm"># ── Static method — utility, no self/cls ───</span>
+    <span class="dc">@staticmethod</span>
+    <span class="kw">def</span> <span class="fn">is_valid_salary</span>(salary):
+        <span class="kw">return</span> <span class="nm">10000</span> <= salary <= <span class="nm">5_000_000</span>
+
+    <span class="dc">@staticmethod</span>
+    <span class="kw">def</span> <span class="fn">tax_rate</span>(salary):
+        <span class="kw">if</span> salary < <span class="nm">500_000</span>:   <span class="kw">return</span> <span class="nm">0.05</span>
+        <span class="kw">elif</span> salary < <span class="nm">1_000_000</span>: <span class="kw">return</span> <span class="nm">0.20</span>
+        <span class="kw">else</span>:                     <span class="kw">return</span> <span class="nm">0.30</span>
+
+
+<span class="cm"># Using normal constructor</span>
+e1 = <span class="cls">Employee</span>(<span class="st">"Ravi"</span>, <span class="nm">60000</span>, <span class="st">"Engineering"</span>)
+
+<span class="cm"># Using class method (alternative constructor)</span>
+e2 = <span class="cls">Employee</span>.from_string(<span class="st">"Priya-75000-Design"</span>)
+
+<span class="bi">print</span>(e1.annual_salary())         <span class="cm"># 720000</span>
+<span class="bi">print</span>(<span class="cls">Employee</span>.headcount())       <span class="cm"># Total employees: 2</span>
+<span class="bi">print</span>(<span class="cls">Employee</span>.is_valid_salary(<span class="nm">75000</span>))  <span class="cm"># True</span>
+<span class="bi">print</span>(<span class="cls">Employee</span>.tax_rate(<span class="nm">750000</span>))  <span class="cm"># 0.20</span></div>
+    </div>
+  </div>
+
+  <div class="divider">· · ·</div>
+
+  <!-- ════════════════════════════
+       CHAPTER 8 — MULTIPLE INHERITANCE & MRO
+  ════════════════════════════ -->
+  <div class="chapter" id="ch8" data-chapter="8">
+    <div class="chapter-header">
+      <div><div class="chapter-num">Chapter 08</div></div>
+      <div class="chapter-title-wrap">
+        <div class="chapter-icon">🌐</div>
+        <h2>Multiple Inheritance &amp; MRO</h2>
+        <span class="chapter-tag" style="background:#16a085">Advanced</span>
+      </div>
+    </div>
+
+    <div class="definition">
+      <strong>Definition:</strong> Python allows a class to inherit from <strong>more than one parent</strong> simultaneously. The <strong>Method Resolution Order (MRO)</strong> — computed using the C3 linearization algorithm — determines which parent's method is called when the same method exists in multiple parents.
+    </div>
+
+    <p>The classic problem with multiple inheritance is the <strong>Diamond Problem</strong>: when class D inherits from B and C, which both inherit from A, which version of A's method gets called? Python solves this with MRO.</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+        <span class="code-filename">multiple_inheritance.py</span>
+      </div>
+      <div class="code-block"><span class="cm"># ── Diamond Problem ────────────────────────────────</span>
+<span class="kw">class</span> <span class="cls">A</span>:
+    <span class="kw">def</span> <span class="fn">hello</span>(<span class="sf">self</span>): <span class="bi">print</span>(<span class="st">"Hello from A"</span>)
+
+<span class="kw">class</span> <span class="cls">B</span>(<span class="cls">A</span>):
+    <span class="kw">def</span> <span class="fn">hello</span>(<span class="sf">self</span>): <span class="bi">print</span>(<span class="st">"Hello from B"</span>)
+
+<span class="kw">class</span> <span class="cls">C</span>(<span class="cls">A</span>):
+    <span class="kw">def</span> <span class="fn">hello</span>(<span class="sf">self</span>): <span class="bi">print</span>(<span class="st">"Hello from C"</span>)
+
+<span class="kw">class</span> <span class="cls">D</span>(<span class="cls">B</span>, <span class="cls">C</span>):   <span class="cm"># Multiple inheritance</span>
+    <span class="kw">pass</span>
+
+d = <span class="cls">D</span>()
+d.hello()            <span class="cm"># Hello from B  (MRO: D→B→C→A→object)</span>
+<span class="bi">print</span>(<span class="cls">D</span>.__mro__)     <span class="cm"># (&lt;class 'D'&gt;, &lt;class 'B'&gt;, &lt;class 'C'&gt;, ...)</span>
+
+
+<span class="cm"># ── Mixin Pattern — Practical Multiple Inheritance ─</span>
+<span class="kw">class</span> <span class="cls">LogMixin</span>:
+    <span class="st">"""Adds logging capability to any class."""</span>
+    <span class="kw">def</span> <span class="fn">log</span>(<span class="sf">self</span>, msg):
+        <span class="bi">print</span>(<span class="st">f"[LOG] {self.__class__.__name__}: {msg}"</span>)
+
+<span class="kw">class</span> <span class="cls">SerializeMixin</span>:
+    <span class="st">"""Adds serialization to any class."""</span>
+    <span class="kw">def</span> <span class="fn">to_dict</span>(<span class="sf">self</span>):
+        <span class="kw">return</span> <span class="sf">self</span>.__dict__
+
+<span class="kw">class</span> <span class="cls">User</span>(<span class="cls">LogMixin</span>, <span class="cls">SerializeMixin</span>):
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, name, email):
+        <span class="sf">self</span>.name  = name
+        <span class="sf">self</span>.email = email
+
+    <span class="kw">def</span> <span class="fn">save</span>(<span class="sf">self</span>):
+        <span class="sf">self</span>.log(<span class="st">f"Saving user <span class="sf">{self.name}</span>"</span>)
+        <span class="kw">return</span> <span class="sf">self</span>.to_dict()
+
+
+user = <span class="cls">User</span>(<span class="st">"Arjun"</span>, <span class="st">"arjun@example.com"</span>)
+data = user.save()
+<span class="bi">print</span>(data)
+<span class="cm"># [LOG] User: Saving user Arjun</span>
+<span class="cm"># {'name': 'Arjun', 'email': 'arjun@example.com'}</span>
+
+
+<span class="cm"># ── super() respects MRO ───────────────────────────</span>
+<span class="kw">class</span> <span class="cls">X</span>:
+    <span class="kw">def</span> <span class="fn">action</span>(<span class="sf">self</span>): <span class="bi">print</span>(<span class="st">"X"</span>)
+
+<span class="kw">class</span> <span class="cls">Y</span>(<span class="cls">X</span>):
+    <span class="kw">def</span> <span class="fn">action</span>(<span class="sf">self</span>): <span class="bi">super</span>().<span class="fn">action</span>(); <span class="bi">print</span>(<span class="st">"Y"</span>)
+
+<span class="kw">class</span> <span class="cls">Z</span>(<span class="cls">X</span>):
+    <span class="kw">def</span> <span class="fn">action</span>(<span class="sf">self</span>): <span class="bi">super</span>().<span class="fn">action</span>(); <span class="bi">print</span>(<span class="st">"Z"</span>)
+
+<span class="kw">class</span> <span class="cls">W</span>(<span class="cls">Y</span>, <span class="cls">Z</span>):
+    <span class="kw">def</span> <span class="fn">action</span>(<span class="sf">self</span>): <span class="bi">super</span>().<span class="fn">action</span>(); <span class="bi">print</span>(<span class="st">"W"</span>)
+
+<span class="cls">W</span>().action()  <span class="cm"># Prints: X, Z, Y, W  (follows MRO)</span></div>
+    </div>
+
+    <div class="callout warn">
+      <span class="callout-icon">⚠️</span>
+      <div class="callout-body">
+        <strong>Prefer Mixins:</strong> For practical multiple inheritance, use lightweight <em>mixin classes</em> that add one focused capability (logging, serialization, validation). Avoid deep diamond hierarchies — they're hard to debug.
+      </div>
+    </div>
+  </div>
+
+  <div class="divider">· · ·</div>
+
+  <!-- ════════════════════════════
+       CHAPTER 9 — PROPERTIES & DESCRIPTORS
+  ════════════════════════════ -->
+  <div class="chapter" id="ch9" data-chapter="9">
+    <div class="chapter-header">
+      <div><div class="chapter-num">Chapter 09</div></div>
+      <div class="chapter-title-wrap">
+        <div class="chapter-icon">🎛️</div>
+        <h2>Properties &amp; Descriptors</h2>
+        <span class="chapter-tag" style="background:#8e44ad">@property</span>
+      </div>
+    </div>
+
+    <div class="definition">
+      <strong>Definition:</strong> The <code>@property</code> decorator lets you define methods that are accessed like attributes — giving you computed, validated attribute access without changing the calling syntax. Descriptors are the lower-level protocol that powers this.
+    </div>
+
+    <ul class="key-list">
+      <li><strong><code>@property</code></strong> — creates a getter; accessed like <code>obj.attr</code></li>
+      <li><strong><code>@attr.setter</code></strong> — creates a setter with validation; called on <code>obj.attr = val</code></li>
+      <li><strong><code>@attr.deleter</code></strong> — called when <code>del obj.attr</code> is executed</li>
+      <li>Descriptors implement <code>__get__</code>, <code>__set__</code>, <code>__delete__</code> for reusable attribute control</li>
+    </ul>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+        <span class="code-filename">properties_descriptors.py</span>
+      </div>
+      <div class="code-block"><span class="cm"># ── @property Example ─────────────────────────────</span>
+<span class="kw">class</span> <span class="cls">Temperature</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, celsius=<span class="nm">0</span>):
+        <span class="sf">self</span>._celsius = celsius   <span class="cm"># store internally</span>
+
+    <span class="dc">@property</span>
+    <span class="kw">def</span> <span class="fn">celsius</span>(<span class="sf">self</span>):           <span class="cm"># getter</span>
+        <span class="kw">return</span> <span class="sf">self</span>._celsius
+
+    <span class="dc">@celsius.setter</span>
+    <span class="kw">def</span> <span class="fn">celsius</span>(<span class="sf">self</span>, val):       <span class="cm"># setter with validation</span>
+        <span class="kw">if</span> val < -<span class="nm">273.15</span>:
+            <span class="kw">raise</span> <span class="cls">ValueError</span>(<span class="st">"Below absolute zero!"</span>)
+        <span class="sf">self</span>._celsius = val
+
+    <span class="dc">@celsius.deleter</span>
+    <span class="kw">def</span> <span class="fn">celsius</span>(<span class="sf">self</span>):            <span class="cm"># deleter</span>
+        <span class="bi">print</span>(<span class="st">"Deleting temperature record."</span>)
+        <span class="kw">del</span> <span class="sf">self</span>._celsius
+
+    <span class="dc">@property</span>
+    <span class="kw">def</span> <span class="fn">fahrenheit</span>(<span class="sf">self</span>):        <span class="cm"># computed (read-only)</span>
+        <span class="kw">return</span> <span class="sf">self</span>._celsius * <span class="nm">9</span>/<span class="nm">5</span> + <span class="nm">32</span>
+
+    <span class="dc">@property</span>
+    <span class="kw">def</span> <span class="fn">kelvin</span>(<span class="sf">self</span>):
+        <span class="kw">return</span> <span class="sf">self</span>._celsius + <span class="nm">273.15</span>
+
+
+t = <span class="cls">Temperature</span>(<span class="nm">100</span>)
+<span class="bi">print</span>(t.celsius)     <span class="cm"># 100      — looks like attribute!</span>
+<span class="bi">print</span>(t.fahrenheit)  <span class="cm"># 212.0   — computed on the fly</span>
+<span class="bi">print</span>(t.kelvin)      <span class="cm"># 373.15</span>
+t.celsius = <span class="nm">-300</span>     <span class="cm"># → ValueError: Below absolute zero!</span>
+
+
+<span class="cm"># ── Custom Descriptor ─────────────────────────────</span>
+<span class="kw">class</span> <span class="cls">PositiveNumber</span>:
+    <span class="st">"""Descriptor that enforces positive numbers."""</span>
+    <span class="kw">def</span> <span class="fn">__set_name__</span>(<span class="sf">self</span>, owner, name):
+        <span class="sf">self</span>.attr = <span class="st">"_"</span> + name
+
+    <span class="kw">def</span> <span class="fn">__get__</span>(<span class="sf">self</span>, obj, objtype=<span class="kw">None</span>):
+        <span class="kw">if</span> obj <span class="kw">is</span> <span class="kw">None</span>: <span class="kw">return</span> <span class="sf">self</span>
+        <span class="kw">return</span> <span class="bi">getattr</span>(obj, <span class="sf">self</span>.attr, <span class="kw">None</span>)
+
+    <span class="kw">def</span> <span class="fn">__set__</span>(<span class="sf">self</span>, obj, value):
+        <span class="kw">if</span> value <= <span class="nm">0</span>:
+            <span class="kw">raise</span> <span class="cls">ValueError</span>(<span class="st">f"{self.attr} must be positive!"</span>)
+        <span class="bi">setattr</span>(obj, <span class="sf">self</span>.attr, value)
+
+
+<span class="kw">class</span> <span class="cls">Product</span>:
+    price    = <span class="cls">PositiveNumber</span>()   <span class="cm"># reusable descriptor</span>
+    quantity = <span class="cls">PositiveNumber</span>()
+
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, name, price, qty):
+        <span class="sf">self</span>.name     = name
+        <span class="sf">self</span>.price    = price
+        <span class="sf">self</span>.quantity = qty
+
+
+p = <span class="cls">Product</span>(<span class="st">"Mango"</span>, <span class="nm">50</span>, <span class="nm">100</span>)
+<span class="bi">print</span>(p.price)      <span class="cm"># 50</span>
+p.price = -<span class="nm">10</span>       <span class="cm"># ValueError: _price must be positive!</span></div>
+    </div>
+  </div>
+
+  <div class="divider">· · ·</div>
+
+  <!-- ════════════════════════════
+       CHAPTER 10 — DATACLASSES & __slots__
+  ════════════════════════════ -->
+  <div class="chapter" id="ch10" data-chapter="10">
+    <div class="chapter-header">
+      <div><div class="chapter-num">Chapter 10</div></div>
+      <div class="chapter-title-wrap">
+        <div class="chapter-icon">📦</div>
+        <h2>Dataclasses &amp; __slots__</h2>
+        <span class="chapter-tag" style="background:#7c3aed">Modern Python</span>
+      </div>
+    </div>
+
+    <div class="definition">
+      <strong>Definition:</strong> <code>@dataclass</code> (Python 3.7+) automatically generates boilerplate like <code>__init__</code>, <code>__repr__</code>, and <code>__eq__</code>. <code>__slots__</code> is a memory optimization that restricts attribute creation to a predefined list.
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+        <span class="code-filename">dataclasses_slots.py</span>
+      </div>
+      <div class="code-block"><span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass, field
+<span class="kw">from</span> typing <span class="kw">import</span> List
+
+<span class="cm"># ── Basic Dataclass ───────────────────────────────</span>
+<span class="dc">@dataclass</span>
+<span class="kw">class</span> <span class="cls">Point</span>:
+    x: <span class="bi">float</span>
+    y: <span class="bi">float</span>
+    label: <span class="bi">str</span> = <span class="st">"origin"</span>
+
+p1 = <span class="cls">Point</span>(<span class="nm">1.0</span>, <span class="nm">2.0</span>)
+p2 = <span class="cls">Point</span>(<span class="nm">1.0</span>, <span class="nm">2.0</span>)
+<span class="bi">print</span>(p1)         <span class="cm"># Point(x=1.0, y=2.0, label='origin')</span>
+<span class="bi">print</span>(p1 == p2)   <span class="cm"># True  (auto __eq__)</span>
+
+
+<span class="cm"># ── Advanced Dataclass Options ────────────────────</span>
+<span class="dc">@dataclass</span>(order=<span class="kw">True</span>, frozen=<span class="kw">True</span>)   <span class="cm"># immutable + sortable</span>
+<span class="kw">class</span> <span class="cls">ImmutablePoint</span>:
+    x: <span class="bi">float</span>
+    y: <span class="bi">float</span>
+
+<span class="dc">@dataclass</span>
+<span class="kw">class</span> <span class="cls">Student</span>:
+    name:   <span class="bi">str</span>
+    marks:  <span class="bi">int</span>
+    grades: List[<span class="bi">str</span>] = field(default_factory=list)  <span class="cm"># mutable default</span>
+    _id:    <span class="bi">int</span>       = field(default=<span class="nm">0</span>, repr=<span class="kw">False</span>) <span class="cm"># hidden from repr</span>
+
+    <span class="kw">def</span> <span class="fn">__post_init__</span>(<span class="sf">self</span>):     <span class="cm"># runs after __init__</span>
+        <span class="kw">if</span> <span class="sf">self</span>.marks < <span class="nm">0</span> <span class="kw">or</span> <span class="sf">self</span>.marks > <span class="nm">100</span>:
+            <span class="kw">raise</span> <span class="cls">ValueError</span>(<span class="st">"Marks must be 0–100"</span>)
+
+s = <span class="cls">Student</span>(<span class="st">"Priya"</span>, <span class="nm">92</span>)
+s.grades.append(<span class="st">"A"</span>)
+<span class="bi">print</span>(s)   <span class="cm"># Student(name='Priya', marks=92, grades=['A'])</span>
+
+
+<span class="cm"># ── __slots__ for Memory Optimization ─────────────</span>
+<span class="kw">class</span> <span class="cls">WithDict</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, x, y):
+        <span class="sf">self</span>.x, <span class="sf">self</span>.y = x, y
+    <span class="cm"># Stores all attrs in __dict__ (extra memory)</span>
+
+<span class="kw">class</span> <span class="cls">WithSlots</span>:
+    <span class="fn">__slots__</span> = (<span class="st">"x"</span>, <span class="st">"y"</span>)   <span class="cm"># no __dict__ created!</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, x, y):
+        <span class="sf">self</span>.x, <span class="sf">self</span>.y = x, y
+
+import sys
+a = <span class="cls">WithDict</span>(<span class="nm">1</span>, <span class="nm">2</span>)
+b = <span class="cls">WithSlots</span>(<span class="nm">1</span>, <span class="nm">2</span>)
+<span class="bi">print</span>(sys.getsizeof(a.__dict__))  <span class="cm"># ~104 bytes</span>
+<span class="bi">print</span>(<span class="bi">hasattr</span>(b, <span class="st">"__dict__"</span>))    <span class="cm"># False — no dict!</span>
+
+<span class="cm"># b.z = 99  → AttributeError: only x and y allowed</span>
+
+
+<span class="cm"># ── Dataclass + __slots__ (Python 3.10+) ─────────</span>
+<span class="dc">@dataclass</span>(slots=<span class="kw">True</span>)
+<span class="kw">class</span> <span class="cls">FastPoint</span>:
+    x: <span class="bi">float</span>
+    y: <span class="bi">float</span>
+
+<span class="cm"># Auto-generated __init__, __repr__, __eq__ AND __slots__!</span></div>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-icon">✅</span>
+      <div class="callout-body">
+        <strong>When to use @dataclass:</strong> Use it for classes that primarily hold data (like records, DTOs, config objects). For classes with complex behavior, write full classes manually. Combine with <code>slots=True</code> for maximum performance in Python 3.10+.
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER DIVIDER -->
+  <div style="text-align:center;padding:48px 0 24px;border-top:3px double var(--rule);margin-top:48px;">
+    <div style="font-family:'Fira Code',monospace;font-size:0.75rem;color:var(--ink-faint);letter-spacing:2px;margin-bottom:12px;">END OF STUDY GUIDE</div>
+    <div style="font-family:'Lora',serif;font-size:1.3rem;color:var(--ink-soft);font-style:italic;">
+      "Code is like poetry — it should be elegant, clear, and purposeful."
+    </div>
+  </div>
+
+</div><!-- .page-wrap -->
+
+<footer>
+  Python OOP Complete Study Guide &nbsp;·&nbsp; 10 Concepts &nbsp;·&nbsp; Python 3.x
+</footer>
+
+<!-- ═══════════════════════════════════
+     JAVASCRIPT — PROGRESS TRACKER
+═══════════════════════════════════ -->
+<script>
+  const TOTAL = 10;
+
+  // ── Scroll-based reading progress ──────────────
+  const scrollBar = document.getElementById('scroll-progress');
+  window.addEventListener('scroll', () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    scrollBar.style.width = pct + '%';
+  });
+
+  // ── Chapter-based progress (IntersectionObserver) ─
+  const seen = new Set();
+  const fill   = document.getElementById('prog-fill');
+  const label  = document.getElementById('prog-label');
+  const pctEl  = document.getElementById('prog-pct');
+
+  function updateProgress() {
+    const done = seen.size;
+    const pct  = Math.round((done / TOTAL) * 100);
+    fill.style.width   = pct + '%';
+    pctEl.textContent  = pct + '%';
+    label.textContent  = `${done} of ${TOTAL} topics read`;
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const ch = entry.target.getAttribute('data-chapter');
+        if (ch && !seen.has(ch)) {
+          seen.add(ch);
+          updateProgress();
+        }
+      }
+    });
+  }, { threshold: 0.3 });
+
+  document.querySelectorAll('.chapter').forEach(el => observer.observe(el));
+
+  // ── Smooth TOC highlight ────────────────────────
+  document.querySelectorAll('.toc-item').forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+  // ── Copy button for code blocks ────────────────────
+  document.querySelectorAll(".code-header").forEach(header => {
+    const btn = document.createElement("button");
+    btn.className = "copy-btn";
+    btn.textContent = "copy";
+    const filenameEl = header.querySelector(".code-filename");
+    if (filenameEl) header.insertBefore(btn, filenameEl);
+    else header.appendChild(btn);
+    btn.addEventListener("click", () => {
+      const block = header.nextElementSibling;
+      const text = block ? block.innerText : "";
+      navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = "✓ copied";
+        btn.classList.add("copied");
+        setTimeout(() => { btn.textContent = "copy"; btn.classList.remove("copied"); }, 2000);
+      });
+    });
+  });
+</script>
+</body>
+</html>
