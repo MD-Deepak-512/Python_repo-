@@ -1,4 +1,4 @@
-print("oops basics in py")
+# print("oops basics in py")
 # class Car:
 #     def __init__(self,name,brand):
 #         self.name = name 
@@ -62,4 +62,3 @@ print("oops basics in py")
 
 # print(rectangle.area())
 # print(trianlge.area())
-

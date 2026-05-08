@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Data Structures — Deep Dive</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #141720;
+    --border: #1e2330;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --list: #4ade80;
+    --list-dim: #14532d;
+    --list-glow: rgba(74,222,128,0.12);
+    --tuple: #60a5fa;
+    --tuple-dim: #1e3a5f;
+    --tuple-glow: rgba(96,165,250,0.12);
+    --set: #f472b6;
+    --set-dim: #500724;
+    --set-glow: rgba(244,114,182,0.12);
+    --dict: #fbbf24;
+    --dict-dim: #451a03;
+    --dict-glow: rgba(251,191,36,0.12);
+    --code-bg: #0a0c10;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── GRID NOISE BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.015) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none; z-index: 0;
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* ── HERO ── */
+  header {
+    text-align: center;
+    padding: 72px 0 56px;
+    position: relative;
+  }
+  header .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: .2em;
+    color: var(--muted); text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  header h1 {
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    font-weight: 800; line-height: 1.1;
+    background: linear-gradient(135deg, #4ade80 0%, #60a5fa 33%, #f472b6 66%, #fbbf24 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 16px;
+  }
+  header p {
+    color: var(--muted); font-size: 1rem; max-width: 520px; margin: 0 auto;
+    font-weight: 400; line-height: 1.7;
+  }
+
+  /* ── NAV PILLS ── */
+  .nav {
+    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+    margin-bottom: 64px;
+  }
+  .nav a {
+    font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    padding: 8px 20px; border-radius: 999px; text-decoration: none;
+    border: 1px solid; transition: all .2s;
+  }
+  .nav a.list  { color: var(--list);  border-color: var(--list);  }
+  .nav a.tuple { color: var(--tuple); border-color: var(--tuple); }
+  .nav a.set   { color: var(--set);   border-color: var(--set);   }
+  .nav a.dict  { color: var(--dict);  border-color: var(--dict);  }
+  .nav a:hover { background: currentColor; color: var(--bg) !important; }
+
+  /* ── SECTION CARD ── */
+  .section {
+    border-radius: 18px; border: 1px solid var(--border);
+    background: var(--surface);
+    margin-bottom: 48px;
+    overflow: hidden;
+  }
+
+  .section-header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 28px 32px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-header .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: .15em; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 4px;
+  }
+  .section-header h2 {
+    font-size: 1.75rem; font-weight: 800;
+  }
+  .section-header .tag-line {
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--muted);
+  }
+
+  /* colour variants */
+  .list-theme  .section-header { background: var(--list-glow); }
+  .list-theme  .badge { background: var(--list-dim); color: var(--list); }
+  .list-theme  h2 { color: var(--list); }
+
+  .tuple-theme .section-header { background: var(--tuple-glow); }
+  .tuple-theme .badge { background: var(--tuple-dim); color: var(--tuple); }
+  .tuple-theme h2 { color: var(--tuple); }
+
+  .set-theme   .section-header { background: var(--set-glow); }
+  .set-theme   .badge { background: var(--set-dim); color: var(--set); }
+  .set-theme   h2 { color: var(--set); }
+
+  .dict-theme  .section-header { background: var(--dict-glow); }
+  .dict-theme  .badge { background: var(--dict-dim); color: var(--dict); }
+  .dict-theme  h2 { color: var(--dict); }
+
+  /* ── OVERVIEW BOX ── */
+  .overview {
+    padding: 24px 32px;
+    border-bottom: 1px solid var(--border);
+    display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-start;
+  }
+  .overview-text { flex: 1; min-width: 220px; }
+  .overview-text p { color: #bfc5d1; line-height: 1.75; font-size: .95rem; }
+  .props { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .prop {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    padding: 4px 10px; border-radius: 4px;
+    background: var(--border); color: var(--muted);
+  }
+  .overview-syntax { flex: 0 0 auto; }
+  .overview-syntax pre {
+    background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px 20px;
+    font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    line-height: 1.8; white-space: pre-wrap;
+  }
+
+  /* ── FUNCTION GRID ── */
+  .fn-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 0;
+  }
+  .fn-card {
+    padding: 24px 28px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    transition: background .15s;
+  }
+  .fn-card:hover { background: rgba(255,255,255,.025); }
+  .fn-card:last-child { border-right: none; }
+
+  .fn-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px; font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .list-theme  .fn-name { color: var(--list);  }
+  .tuple-theme .fn-name { color: var(--tuple); }
+  .set-theme   .fn-name { color: var(--set);   }
+  .dict-theme  .fn-name { color: var(--dict);  }
+
+  .fn-use {
+    font-size: 12px; color: var(--muted); margin-bottom: 12px;
+    line-height: 1.5;
+  }
+  .fn-code {
+    background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 14px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    line-height: 1.9; white-space: pre-wrap; overflow-x: auto;
+    color: #c9d1e0;
+  }
+
+  /* syntax colours */
+  .kw   { color: #c792ea; }
+  .fn   { color: #82aaff; }
+  .str  { color: #c3e88d; }
+  .num  { color: #f78c6c; }
+  .cm   { color: #546e7a; font-style: italic; }
+  .op   { color: #89ddff; }
+  .var  { color: #eeffff; }
+  .ret  { color: #ffcb6b; }
+
+  /* ── DIVIDER ── */
+  .grid-header {
+    padding: 16px 28px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px; letter-spacing: .15em;
+    text-transform: uppercase; color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--code-bg);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center; padding: 32px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--muted);
+    border-top: 1px solid var(--border);
+    letter-spacing: .1em;
+  }
+
+  @media(max-width:600px){
+    .section-header { flex-wrap: wrap; gap: 10px; }
+    .section-header .tag-line { margin-left: 0; }
+    .overview { flex-direction: column; }
+    .fn-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="eyebrow">Python · Data Structures · Deep Dive</div>
+  <h1>Master Python<br>Collections</h1>
+  <p>A complete reference for Lists, Tuples, Sets & Dictionaries — every built-in method, proper syntax, use cases & working examples.</p>
+</header>
+
+<!-- ── NAV ── -->
+<nav class="nav">
+  <a href="#lists"  class="list">  # Lists  </a>
+  <a href="#tuples" class="tuple"> # Tuples </a>
+  <a href="#sets"   class="set">   # Sets   </a>
+  <a href="#dicts"  class="dict">  # Dicts  </a>
+</nav>
+
+
+<!-- ═══════════════════════════════════════════════ LISTS ═══ -->
+<section id="lists" class="section list-theme">
+  <div class="section-header">
+    <span class="badge">01</span>
+    <h2>Lists</h2>
+    <span class="tag-line">ordered · mutable · allows duplicates</span>
+  </div>
+
+  <div class="overview">
+    <div class="overview-text">
+      <p>A <strong>list</strong> is an ordered, mutable sequence that can hold elements of any type. Lists are the go-to structure when you need a resizable, ordered collection that you'll modify frequently — shopping carts, task queues, data rows, etc.</p>
+      <div class="props">
+        <span class="prop">Ordered</span>
+        <span class="prop">Mutable</span>
+        <span class="prop">Indexed [0]</span>
+        <span class="prop">Duplicates ✓</span>
+        <span class="prop">Heterogeneous</span>
+      </div>
+    </div>
+    <div class="overview-syntax">
+      <pre><span class="cm"># Creation</span>
+<span class="var">nums</span>   <span class="op">=</span> [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>]
+<span class="var">mixed</span>  <span class="op">=</span> [<span class="str">"a"</span>, <span class="num">1</span>, <span class="kw">True</span>, <span class="kw">None</span>]
+<span class="var">nested</span> <span class="op">=</span> [[<span class="num">1</span>,<span class="num">2</span>], [<span class="num">3</span>,<span class="num">4</span>]]
+<span class="var">empty</span>  <span class="op">=</span> []
+<span class="var">cast</span>   <span class="op">=</span> <span class="fn">list</span>(<span class="str">"abc"</span>)  <span class="cm"># ['a','b','c']</span></pre>
+    </div>
+  </div>
+
+  <div class="grid-header">Built-in Methods & Examples</div>
+  <div class="fn-grid">
+
+    <div class="fn-card">
+      <div class="fn-name">list.append(x)</div>
+      <div class="fn-use">Add a single element to the end of the list. Use when building a list item by item.</div>
+      <div class="fn-code"><span class="var">cart</span> <span class="op">=</span> [<span class="str">"apple"</span>, <span class="str">"bread"</span>]
+<span class="var">cart</span>.<span class="fn">append</span>(<span class="str">"milk"</span>)
+<span class="cm"># ["apple", "bread", "milk"]</span></span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">list.extend(iterable)</div>
+      <div class="fn-use">Add all elements from another iterable to the end. Use to merge two lists without nesting.</div>
+      <div class="fn-code"><span class="var">a</span> <span class="op">=</span> [<span class="num">1</span>, <span class="num">2</span>]
+<span class="var">a</span>.<span class="fn">extend</span>([<span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>])
+<span class="cm"># [1, 2, 3, 4, 5]</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">list.insert(i, x)</div>
+      <div class="fn-use">Insert element x before index i. Use when order matters and you need to inject at a specific position.</div>
+      <div class="fn-code"><span class="var">items</span> <span class="op">=</span> [<span class="str">"a"</span>, <span class="str">"c"</span>]
+<span class="var">items</span>.<span class="fn">insert</span>(<span class="num">1</span>, <span class="str">"b"</span>)
+<span class="cm"># ["a", "b", "c"]</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">list.remove(x)</div>
+      <div class="fn-use">Remove the first occurrence of value x. Use to delete by value, not index. Raises ValueError if not found.</div>
+      <div class="fn-code"><span class="var">colors</span> <span class="op">=</span> [<span class="str">"red"</span>, <span class="str">"blue"</span>, <span class="str">"red"</span>]
+<span class="var">colors</span>.<span class="fn">remove</span>(<span class="str">"red"</span>)
+<span class="cm"># ["blue", "red"]</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">list.pop(i=-1)</div>
+      <div class="fn-use">Remove and return element at index i (default: last). Use to implement stacks or process items off the end.</div>
+      <div class="fn-code"><span class="var">stack</span> <span class="op">=</span> [<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>]
+<span class="var">top</span> <span class="op">=</span> <span class="var">stack</span>.<span class="fn">pop</span>()   <span class="cm"># 30</span>
+<span class="var">mid</span> <span class="op">=</span> <span class="var">stack</span>.<span class="fn">pop</span>(<span class="num">0</span>)  <span class="cm"># 10</span>
+<span class="cm"># stack → [20]</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">list.clear()</div>
+      <div class="fn-use">Remove all elements in-place. Use to reset a list while keeping the same object reference.</div>
+      <div class="fn-code"><span class="var">data</span> <span class="op">=</span> [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>]
+<span class="var">data</span>.<span class="fn">clear</span>()
+<span class="cm"># []</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">list.index(x, start, end)</div>
+      <div class="fn-use">Return the index of first occurrence of x. Use for position-lookup. Optional slice bounds to search a range.</div>
+      <div class="fn-code"><span class="var">fruits</span> <span class="op">=</span> [<span class="str">"mango"</span>, <span class="str">"kiwi"</span>, <span class="str">"mango"</span>]
+<span class="var">fruits</span>.<span class="fn">index</span>(<span class="str">"mango"</span>)       <span class="cm"># 0</span>
+<span class="var">fruits</span>.<span class="fn">index</span>(<span class="str">"mango"</span>, <span class="num">1</span>)    <span class="cm"># 2</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">list.count(x)</div>
+      <div class="fn-use">Return how many times x appears. Use for frequency counting without importing Counter.</div>
+      <div class="fn-code"><span class="var">votes</span> <span class="op">=</span> [<span class="str">"yes"</span>, <span class="str">"no"</span>, <span class="str">"yes"</span>, <span class="str">"yes"</span>]
+<span class="var">votes</span>.<span class="fn">count</span>(<span class="str">"yes"</span>)  <span class="cm"># 3</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">list.sort(key, reverse)</div>
+      <div class="fn-use">Sort in-place. Use for simple sorting; use key= for custom sort logic. reverse=True for descending.</div>
+      <div class="fn-code"><span class="var">names</span> <span class="op">=</span> [<span class="str">"Zara"</span>, <span class="str">"Alice"</span>, <span class="str">"Bob"</span>]
+<span class="var">names</span>.<span class="fn">sort</span>()                       <span class="cm"># A-Z</span>
+<span class="var">names</span>.<span class="fn">sort</span>(reverse<span class="op">=</span><span class="kw">True</span>)           <span class="cm"># Z-A</span>
+<span class="var">names</span>.<span class="fn">sort</span>(key<span class="op">=</span><span class="kw">lambda</span> x: <span class="fn">len</span>(x))  <span class="cm"># by length</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">list.reverse()</div>
+      <div class="fn-use">Reverse the list in-place. Use to flip order without creating a new list.</div>
+      <div class="fn-code"><span class="var">seq</span> <span class="op">=</span> [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>]
+<span class="var">seq</span>.<span class="fn">reverse</span>()
+<span class="cm"># [4, 3, 2, 1]</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">list.copy()</div>
+      <div class="fn-use">Return a shallow copy. Use to safely modify a list without affecting the original.</div>
+      <div class="fn-code"><span class="var">original</span> <span class="op">=</span> [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>]
+<span class="var">backup</span>   <span class="op">=</span> <span class="var">original</span>.<span class="fn">copy</span>()
+<span class="var">backup</span>.<span class="fn">append</span>(<span class="num">4</span>)
+<span class="cm"># original: [1,2,3] — untouched</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">Slicing  list[start:stop:step]</div>
+      <div class="fn-use">Extract a sub-list. Negative indices count from end. step=-1 reverses.</div>
+      <div class="fn-code"><span class="var">n</span> <span class="op">=</span> [<span class="num">0</span>,<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>,<span class="num">5</span>]
+<span class="var">n</span>[<span class="num">1</span>:<span class="num">4</span>]     <span class="cm"># [1, 2, 3]</span>
+<span class="var">n</span>[<span class="op">::</span><span class="num">2</span>]     <span class="cm"># [0, 2, 4]</span>
+<span class="var">n</span>[<span class="op">::</span><span class="op">-</span><span class="num">1</span>]    <span class="cm"># [5,4,3,2,1,0]</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">List Comprehension</div>
+      <div class="fn-use">Create a new list from any iterable in one expressive line. Faster & more readable than a for loop + append.</div>
+      <div class="fn-code"><span class="var">squares</span>  <span class="op">=</span> [x<span class="op">**</span><span class="num">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num">5</span>)]
+<span class="cm"># [0, 1, 4, 9, 16]</span>
+<span class="var">evens</span>    <span class="op">=</span> [x <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num">10</span>) <span class="kw">if</span> x<span class="op">%</span><span class="num">2</span><span class="op">==</span><span class="num">0</span>]
+<span class="cm"># [0, 2, 4, 6, 8]</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">Built-ins: len / min / max / sum / sorted</div>
+      <div class="fn-use">Common global functions that work on lists and other iterables.</div>
+      <div class="fn-code"><span class="var">nums</span> <span class="op">=</span> [<span class="num">3</span>, <span class="num">1</span>, <span class="num">4</span>, <span class="num">1</span>, <span class="num">5</span>]
+<span class="fn">len</span>(<span class="var">nums</span>)      <span class="cm"># 5</span>
+<span class="fn">min</span>(<span class="var">nums</span>)      <span class="cm"># 1</span>
+<span class="fn">max</span>(<span class="var">nums</span>)      <span class="cm"># 5</span>
+<span class="fn">sum</span>(<span class="var">nums</span>)      <span class="cm"># 14</span>
+<span class="fn">sorted</span>(<span class="var">nums</span>)   <span class="cm"># [1,1,3,4,5] ← new list</span></div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════ TUPLES ═══ -->
+<section id="tuples" class="section tuple-theme">
+  <div class="section-header">
+    <span class="badge">02</span>
+    <h2>Tuples</h2>
+    <span class="tag-line">ordered · immutable · allows duplicates</span>
+  </div>
+
+  <div class="overview">
+    <div class="overview-text">
+      <p>A <strong>tuple</strong> is an ordered, immutable sequence. Once created, its elements cannot change. Use tuples for fixed collections: coordinates, RGB values, database records, function return values, or anywhere data integrity matters.</p>
+      <div class="props">
+        <span class="prop">Ordered</span>
+        <span class="prop">Immutable</span>
+        <span class="prop">Indexed [0]</span>
+        <span class="prop">Duplicates ✓</span>
+        <span class="prop">Hashable ✓</span>
+      </div>
+    </div>
+    <div class="overview-syntax">
+      <pre><span class="cm"># Creation</span>
+<span class="var">point</span>  <span class="op">=</span> (<span class="num">3</span>, <span class="num">7</span>)
+<span class="var">single</span> <span class="op">=</span> (<span class="num">42</span>,)       <span class="cm"># trailing comma!</span>
+<span class="var">packed</span> <span class="op">=</span> <span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>     <span class="cm"># parens optional</span>
+<span class="var">cast</span>   <span class="op">=</span> <span class="fn">tuple</span>([<span class="num">1</span>,<span class="num">2</span>])
+<span class="cm"># Unpacking</span>
+<span class="var">x</span>, <span class="var">y</span> <span class="op">=</span> <span class="var">point</span>        <span class="cm"># x=3, y=7</span></pre>
+    </div>
+  </div>
+
+  <div class="grid-header">Built-in Methods & Examples</div>
+  <div class="fn-grid">
+
+    <div class="fn-card">
+      <div class="fn-name">tuple.count(x)</div>
+      <div class="fn-use">Return number of occurrences of x. Tuples only have 2 methods — use count for frequency in fixed data.</div>
+      <div class="fn-code"><span class="var">grades</span> <span class="op">=</span> (<span class="str">"A"</span>, <span class="str">"B"</span>, <span class="str">"A"</span>, <span class="str">"C"</span>, <span class="str">"A"</span>)
+<span class="var">grades</span>.<span class="fn">count</span>(<span class="str">"A"</span>)  <span class="cm"># 3</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">tuple.index(x, start, end)</div>
+      <div class="fn-use">Return index of first occurrence of x. Raises ValueError if missing. Optional start/end bounds.</div>
+      <div class="fn-code"><span class="var">coords</span> <span class="op">=</span> (<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>, <span class="num">20</span>)
+<span class="var">coords</span>.<span class="fn">index</span>(<span class="num">20</span>)     <span class="cm"># 1</span>
+<span class="var">coords</span>.<span class="fn">index</span>(<span class="num">20</span>, <span class="num">2</span>)  <span class="cm"># 3</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">Unpacking & Star Unpacking</div>
+      <div class="fn-use">Destructure tuple values into variables. * collects remaining items. Essential for multi-return functions.</div>
+      <div class="fn-code"><span class="var">first</span>, <span class="op">*</span><span class="var">rest</span> <span class="op">=</span> (<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>)
+<span class="cm"># first=1, rest=[2,3,4]</span>
+<span class="var">a</span>, <span class="var">b</span>, <span class="var">c</span> <span class="op">=</span> (<span class="str">"x"</span>, <span class="str">"y"</span>, <span class="str">"z"</span>)
+<span class="cm"># swap without temp var:</span>
+<span class="var">a</span>, <span class="var">b</span> <span class="op">=</span> <span class="var">b</span>, <span class="var">a</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">Named Tuples (namedtuple)</div>
+      <div class="fn-use">Tuples with named fields. Use for readable, self-documenting records — like a lightweight class without methods.</div>
+      <div class="fn-code"><span class="kw">from</span> collections <span class="kw">import</span> namedtuple
+<span class="var">Point</span> <span class="op">=</span> <span class="fn">namedtuple</span>(<span class="str">"Point"</span>, [<span class="str">"x"</span>,<span class="str">"y"</span>])
+<span class="var">p</span> <span class="op">=</span> <span class="var">Point</span>(<span class="num">3</span>, <span class="num">7</span>)
+<span class="var">p</span>.x   <span class="cm"># 3</span>
+<span class="var">p</span>.y   <span class="cm"># 7</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">Tuple as Dict Key / in Set</div>
+      <div class="fn-use">Because tuples are hashable, they can be dict keys or set members. Use for composite key lookups.</div>
+      <div class="fn-code"><span class="var">locations</span> <span class="op">=</span> {}
+<span class="var">locations</span>[(<span class="num">0</span>, <span class="num">0</span>)] <span class="op">=</span> <span class="str">"origin"</span>
+<span class="var">locations</span>[(<span class="num">1</span>, <span class="num">2</span>)] <span class="op">=</span> <span class="str">"goal"</span>
+<span class="var">locations</span>[(<span class="num">0</span>, <span class="num">0</span>)]   <span class="cm"># "origin"</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">Slicing & Concatenation</div>
+      <div class="fn-use">Tuples support slicing (returns tuple) and + concatenation (returns new tuple). Immutability is preserved.</div>
+      <div class="fn-code"><span class="var">t</span> <span class="op">=</span> (<span class="num">0</span>, <span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>)
+<span class="var">t</span>[<span class="num">1</span>:<span class="num">3</span>]            <span class="cm"># (1, 2)</span>
+<span class="var">t</span> <span class="op">+</span> (<span class="num">5</span>, <span class="num">6</span>)        <span class="cm"># (0,1,2,3,4,5,6)</span>
+<span class="var">t</span> <span class="op">*</span> <span class="num">2</span>             <span class="cm"># (0,1,2,3,4,0,1,2,3,4)</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">zip() with Tuples</div>
+      <div class="fn-use">Pair elements from multiple iterables into tuples. Classic use: iterate two lists together in sync.</div>
+      <div class="fn-code"><span class="var">names</span>  <span class="op">=</span> [<span class="str">"Ana"</span>, <span class="str">"Bob"</span>]
+<span class="var">scores</span> <span class="op">=</span> [<span class="num">95</span>, <span class="num">87</span>]
+<span class="kw">for</span> <span class="var">name</span>, <span class="var">score</span> <span class="kw">in</span> <span class="fn">zip</span>(<span class="var">names</span>, <span class="var">scores</span>):
+    <span class="fn">print</span>(<span class="var">name</span>, <span class="var">score</span>)
+<span class="cm"># Ana 95 / Bob 87</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">enumerate() with Tuples</div>
+      <div class="fn-use">Get (index, value) pairs while iterating. Avoids manual counter variables.</div>
+      <div class="fn-code"><span class="var">seasons</span> <span class="op">=</span> (<span class="str">"Spring"</span>, <span class="str">"Summer"</span>, <span class="str">"Fall"</span>)
+<span class="kw">for</span> <span class="var">i</span>, <span class="var">s</span> <span class="kw">in</span> <span class="fn">enumerate</span>(<span class="var">seasons</span>, <span class="num">1</span>):
+    <span class="fn">print</span>(<span class="var">i</span>, <span class="var">s</span>)
+<span class="cm"># 1 Spring / 2 Summer / 3 Fall</span></div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════ SETS ═══ -->
+<section id="sets" class="section set-theme">
+  <div class="section-header">
+    <span class="badge">03</span>
+    <h2>Sets</h2>
+    <span class="tag-line">unordered · mutable · no duplicates</span>
+  </div>
+
+  <div class="overview">
+    <div class="overview-text">
+      <p>A <strong>set</strong> is an unordered collection of unique hashable elements. Use sets when you need fast membership testing, deduplication, or mathematical set operations (union, intersection, difference). O(1) average lookup — far faster than lists for "is X in collection?" checks.</p>
+      <div class="props">
+        <span class="prop">Unordered</span>
+        <span class="prop">Mutable</span>
+        <span class="prop">No Duplicates</span>
+        <span class="prop">O(1) lookup</span>
+        <span class="prop">Elements Hashable</span>
+      </div>
+    </div>
+    <div class="overview-syntax">
+      <pre><span class="cm"># Creation</span>
+<span class="var">s</span>     <span class="op">=</span> {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>}
+<span class="var">empty</span> <span class="op">=</span> <span class="fn">set</span>()          <span class="cm"># NOT {} !</span>
+<span class="var">dedup</span> <span class="op">=</span> <span class="fn">set</span>([<span class="num">1</span>,<span class="num">2</span>,<span class="num">2</span>,<span class="num">3</span>]) <span class="cm"># {1,2,3}</span>
+<span class="cm"># frozenset = immutable set</span>
+<span class="var">fs</span>    <span class="op">=</span> <span class="fn">frozenset</span>({<span class="num">1</span>,<span class="num">2</span>})</pre>
+    </div>
+  </div>
+
+  <div class="grid-header">Built-in Methods & Examples</div>
+  <div class="fn-grid">
+
+    <div class="fn-card">
+      <div class="fn-name">set.add(x)</div>
+      <div class="fn-use">Add a single element. No-op if element already exists. Use to build a unique collection incrementally.</div>
+      <div class="fn-code"><span class="var">tags</span> <span class="op">=</span> {<span class="str">"python"</span>, <span class="str">"ai"</span>}
+<span class="var">tags</span>.<span class="fn">add</span>(<span class="str">"ml"</span>)
+<span class="var">tags</span>.<span class="fn">add</span>(<span class="str">"python"</span>)  <span class="cm"># ignored</span>
+<span class="cm"># {"python", "ai", "ml"}</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">set.remove(x) / set.discard(x)</div>
+      <div class="fn-use">remove raises KeyError if missing; discard silently ignores it. Prefer discard when absence is acceptable.</div>
+      <div class="fn-code"><span class="var">s</span> <span class="op">=</span> {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>}
+<span class="var">s</span>.<span class="fn">remove</span>(<span class="num">2</span>)    <span class="cm"># {1, 3}</span>
+<span class="var">s</span>.<span class="fn">discard</span>(<span class="num">99</span>)  <span class="cm"># no error</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">set.pop()</div>
+      <div class="fn-use">Remove and return an arbitrary element. Use when you just need any element without caring which one.</div>
+      <div class="fn-code"><span class="var">s</span> <span class="op">=</span> {<span class="str">"a"</span>, <span class="str">"b"</span>, <span class="str">"c"</span>}
+<span class="var">elem</span> <span class="op">=</span> <span class="var">s</span>.<span class="fn">pop</span>()
+<span class="cm"># elem is one of 'a','b','c'</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">set.update(*others)</div>
+      <div class="fn-use">Add all elements from one or more iterables. In-place version of union. Use to merge many sources.</div>
+      <div class="fn-code"><span class="var">visited</span> <span class="op">=</span> {<span class="str">"Delhi"</span>}
+<span class="var">visited</span>.<span class="fn">update</span>([<span class="str">"Mumbai"</span>, <span class="str">"Goa"</span>])
+<span class="cm"># {"Delhi","Mumbai","Goa"}</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">set.union(other)  |</div>
+      <div class="fn-use">Return new set with all elements from both sets. Use for combining without modifying originals.</div>
+      <div class="fn-code"><span class="var">a</span> <span class="op">=</span> {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>}
+<span class="var">b</span> <span class="op">=</span> {<span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>}
+<span class="var">a</span>.<span class="fn">union</span>(<span class="var">b</span>)   <span class="cm"># {1,2,3,4,5}</span>
+<span class="var">a</span> <span class="op">|</span> <span class="var">b</span>         <span class="cm"># same result</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">set.intersection(other)  &</div>
+      <div class="fn-use">Return elements common to both sets. Use to find overlap, e.g. shared skills between candidates.</div>
+      <div class="fn-code"><span class="var">js_devs</span>  <span class="op">=</span> {<span class="str">"Ana"</span>, <span class="str">"Bob"</span>, <span class="str">"Cam"</span>}
+<span class="var">py_devs</span>  <span class="op">=</span> {<span class="str">"Bob"</span>, <span class="str">"Dan"</span>, <span class="str">"Cam"</span>}
+<span class="var">both</span> <span class="op">=</span> <span class="var">js_devs</span> <span class="op">&</span> <span class="var">py_devs</span>
+<span class="cm"># {"Bob", "Cam"}</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">set.difference(other)  -</div>
+      <div class="fn-use">Elements in first set but NOT in second. Use to find what's unique to one group.</div>
+      <div class="fn-code"><span class="var">all_users</span>  <span class="op">=</span> {<span class="str">"A"</span>,<span class="str">"B"</span>,<span class="str">"C"</span>,<span class="str">"D"</span>}
+<span class="var">paid_users</span> <span class="op">=</span> {<span class="str">"A"</span>,<span class="str">"C"</span>}
+<span class="var">free</span> <span class="op">=</span> <span class="var">all_users</span> <span class="op">-</span> <span class="var">paid_users</span>
+<span class="cm"># {"B", "D"}</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">set.symmetric_difference(other)  ^</div>
+      <div class="fn-use">Elements in either set but NOT both. Use for XOR-style comparison — what changed between two versions.</div>
+      <div class="fn-code"><span class="var">v1</span> <span class="op">=</span> {<span class="str">"login"</span>, <span class="str">"signup"</span>, <span class="str">"home"</span>}
+<span class="var">v2</span> <span class="op">=</span> {<span class="str">"login"</span>, <span class="str">"dashboard"</span>}
+<span class="var">v1</span> <span class="op">^</span> <span class="var">v2</span>
+<span class="cm"># {"signup","home","dashboard"}</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">set.issubset(other)  <=</div>
+      <div class="fn-use">True if all elements of this set are in other. Use to verify one group is fully contained in another.</div>
+      <div class="fn-code"><span class="var">required</span> <span class="op">=</span> {<span class="str">"Python"</span>, <span class="str">"SQL"</span>}
+<span class="var">skills</span>   <span class="op">=</span> {<span class="str">"Python"</span>, <span class="str">"SQL"</span>, <span class="str">"ML"</span>}
+<span class="var">required</span>.<span class="fn">issubset</span>(<span class="var">skills</span>)  <span class="cm"># True</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">set.issuperset(other)  >=</div>
+      <div class="fn-use">True if this set contains all elements of other. Inverse of issubset.</div>
+      <div class="fn-code"><span class="var">full</span>  <span class="op">=</span> {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>}
+<span class="var">part</span>  <span class="op">=</span> {<span class="num">2</span>, <span class="num">3</span>}
+<span class="var">full</span>.<span class="fn">issuperset</span>(<span class="var">part</span>)  <span class="cm"># True</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">set.isdisjoint(other)</div>
+      <div class="fn-use">True if the two sets share no elements. Use to check complete separation (e.g. ban-list vs active-list).</div>
+      <div class="fn-code"><span class="var">banned</span>  <span class="op">=</span> {<span class="str">"spam1"</span>, <span class="str">"spam2"</span>}
+<span class="var">active</span>  <span class="op">=</span> {<span class="str">"user1"</span>, <span class="str">"user2"</span>}
+<span class="var">banned</span>.<span class="fn">isdisjoint</span>(<span class="var">active</span>)  <span class="cm"># True</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">Set Comprehension</div>
+      <div class="fn-use">Build a set in one line with optional filtering. Automatically deduplicates results.</div>
+      <div class="fn-code"><span class="var">words</span>   <span class="op">=</span> [<span class="str">"hi"</span>, <span class="str">"hello"</span>, <span class="str">"hi"</span>, <span class="str">"hey"</span>]
+<span class="var">unique</span>  <span class="op">=</span> {w.<span class="fn">upper</span>() <span class="kw">for</span> w <span class="kw">in</span> <span class="var">words</span>}
+<span class="cm"># {"HI", "HELLO", "HEY"}</span></div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════ DICTS ═══ -->
+<section id="dicts" class="section dict-theme">
+  <div class="section-header">
+    <span class="badge">04</span>
+    <h2>Dictionaries</h2>
+    <span class="tag-line">key-value · ordered (3.7+) · mutable · unique keys</span>
+  </div>
+
+  <div class="overview">
+    <div class="overview-text">
+      <p>A <strong>dictionary</strong> is a mutable mapping of unique keys to values. It's the backbone of Python — objects, JSON, configs, caches, and counters all use dicts. O(1) average key lookup makes it the fastest structure for associative data.</p>
+      <div class="props">
+        <span class="prop">Key-Value</span>
+        <span class="prop">Ordered (3.7+)</span>
+        <span class="prop">Mutable</span>
+        <span class="prop">Keys Unique</span>
+        <span class="prop">Keys Hashable</span>
+      </div>
+    </div>
+    <div class="overview-syntax">
+      <pre><span class="cm"># Creation</span>
+<span class="var">d</span>   <span class="op">=</span> {<span class="str">"name"</span>: <span class="str">"Arjun"</span>, <span class="str">"age"</span>: <span class="num">25</span>}
+<span class="var">d2</span>  <span class="op">=</span> <span class="fn">dict</span>(name<span class="op">=</span><span class="str">"Priya"</span>, age<span class="op">=</span><span class="num">30</span>)
+<span class="var">d3</span>  <span class="op">=</span> <span class="fn">dict</span>.<span class="fn">fromkeys</span>([<span class="str">"x"</span>,<span class="str">"y"</span>], <span class="num">0</span>)
+<span class="cm"># Access</span>
+<span class="var">d</span>[<span class="str">"name"</span>]         <span class="cm"># "Arjun"</span>
+<span class="var">d</span>.<span class="fn">get</span>(<span class="str">"age"</span>, <span class="num">0</span>)   <span class="cm"># 25</span></pre>
+    </div>
+  </div>
+
+  <div class="grid-header">Built-in Methods & Examples</div>
+  <div class="fn-grid">
+
+    <div class="fn-card">
+      <div class="fn-name">dict.get(key, default)</div>
+      <div class="fn-use">Return value for key, or default (None) if missing. Safer than d[key] — never raises KeyError.</div>
+      <div class="fn-code"><span class="var">user</span> <span class="op">=</span> {<span class="str">"name"</span>: <span class="str">"Arjun"</span>}
+<span class="var">user</span>.<span class="fn">get</span>(<span class="str">"name"</span>)        <span class="cm"># "Arjun"</span>
+<span class="var">user</span>.<span class="fn">get</span>(<span class="str">"email"</span>, <span class="str">"N/A"</span>) <span class="cm"># "N/A"</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">dict.keys() / .values() / .items()</div>
+      <div class="fn-use">Return view objects of keys, values, or (key, value) pairs. Use .items() to iterate both at once.</div>
+      <div class="fn-code"><span class="var">d</span> <span class="op">=</span> {<span class="str">"a"</span>: <span class="num">1</span>, <span class="str">"b"</span>: <span class="num">2</span>}
+<span class="var">d</span>.<span class="fn">keys</span>()    <span class="cm"># dict_keys(["a","b"])</span>
+<span class="var">d</span>.<span class="fn">values</span>()  <span class="cm"># dict_values([1, 2])</span>
+<span class="kw">for</span> k, v <span class="kw">in</span> <span class="var">d</span>.<span class="fn">items</span>(): <span class="fn">print</span>(k, v)</div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">dict.update(other)</div>
+      <div class="fn-use">Merge keys/values from another dict or iterable. Overwrites existing keys. Use to patch or merge configs.</div>
+      <div class="fn-code"><span class="var">config</span>  <span class="op">=</span> {<span class="str">"debug"</span>: <span class="kw">False</span>, <span class="str">"port"</span>: <span class="num">8000</span>}
+<span class="var">overrides</span> <span class="op">=</span> {<span class="str">"debug"</span>: <span class="kw">True</span>}
+<span class="var">config</span>.<span class="fn">update</span>(<span class="var">overrides</span>)
+<span class="cm"># {"debug": True, "port": 8000}</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">dict.pop(key, default)</div>
+      <div class="fn-use">Remove key and return its value. Raises KeyError if missing and no default given. Use for one-shot extractions.</div>
+      <div class="fn-code"><span class="var">data</span> <span class="op">=</span> {<span class="str">"x"</span>: <span class="num">10</span>, <span class="str">"y"</span>: <span class="num">20</span>}
+<span class="var">val</span>  <span class="op">=</span> <span class="var">data</span>.<span class="fn">pop</span>(<span class="str">"x"</span>)      <span class="cm"># 10</span>
+<span class="var">data</span>.<span class="fn">pop</span>(<span class="str">"z"</span>, <span class="str">"gone"</span>)    <span class="cm"># "gone"</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">dict.popitem()</div>
+      <div class="fn-use">Remove and return the last inserted (key, value) pair as a tuple (LIFO in 3.7+). Use to process a dict like a stack.</div>
+      <div class="fn-code"><span class="var">d</span> <span class="op">=</span> {<span class="str">"a"</span>: <span class="num">1</span>, <span class="str">"b"</span>: <span class="num">2</span>, <span class="str">"c"</span>: <span class="num">3</span>}
+<span class="var">d</span>.<span class="fn">popitem</span>()  <span class="cm"># ("c", 3)</span>
+<span class="cm"># d → {"a":1, "b":2}</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">dict.setdefault(key, default)</div>
+      <div class="fn-use">Return value if key exists; otherwise insert key with default and return it. Use to initialise nested dicts/lists.</div>
+      <div class="fn-code"><span class="var">groups</span> <span class="op">=</span> {}
+<span class="kw">for</span> <span class="var">name</span>, <span class="var">dept</span> <span class="kw">in</span> [(<span class="str">"Ana"</span>,<span class="str">"Eng"</span>),(<span class="str">"Bob"</span>,<span class="str">"Eng"</span>)]:
+    <span class="var">groups</span>.<span class="fn">setdefault</span>(<span class="var">dept</span>, []).<span class="fn">append</span>(<span class="var">name</span>)
+<span class="cm"># {"Eng": ["Ana", "Bob"]}</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">dict.fromkeys(keys, value)</div>
+      <div class="fn-use">Class method. Create a dict from an iterable of keys, all sharing the same value. Use for initialisation.</div>
+      <div class="fn-code"><span class="var">days</span> <span class="op">=</span> [<span class="str">"Mon"</span>,<span class="str">"Tue"</span>,<span class="str">"Wed"</span>]
+<span class="var">schedule</span> <span class="op">=</span> <span class="fn">dict</span>.<span class="fn">fromkeys</span>(<span class="var">days</span>, <span class="kw">None</span>)
+<span class="cm"># {"Mon":None, "Tue":None, "Wed":None}</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">dict.copy()</div>
+      <div class="fn-use">Return a shallow copy. Changes to the copy won't affect the original (at the top level).</div>
+      <div class="fn-code"><span class="var">original</span> <span class="op">=</span> {<span class="str">"a"</span>: <span class="num">1</span>, <span class="str">"b"</span>: <span class="num">2</span>}
+<span class="var">backup</span>   <span class="op">=</span> <span class="var">original</span>.<span class="fn">copy</span>()
+<span class="var">backup</span>[<span class="str">"c"</span>] <span class="op">=</span> <span class="num">3</span>
+<span class="cm"># original unchanged</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">dict.clear()</div>
+      <div class="fn-use">Remove all key-value pairs in-place. Use to reset a dict while keeping the same object reference.</div>
+      <div class="fn-code"><span class="var">cache</span> <span class="op">=</span> {<span class="str">"user1"</span>: <span class="str">"data"</span>}
+<span class="var">cache</span>.<span class="fn">clear</span>()
+<span class="cm"># {}</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">Dict Comprehension</div>
+      <div class="fn-use">Build a dict from any iterable in one line. Great for transforming or filtering key-value data.</div>
+      <div class="fn-code"><span class="var">prices</span>   <span class="op">=</span> {<span class="str">"apple"</span>:<span class="num">30</span>, <span class="str">"mango"</span>:<span class="num">80</span>, <span class="str">"kiwi"</span>:<span class="num">120</span>}
+<span class="var">cheap</span>    <span class="op">=</span> {k:v <span class="kw">for</span> k,v <span class="kw">in</span> <span class="var">prices</span>.<span class="fn">items</span>() <span class="kw">if</span> v <span class="op">&lt;</span> <span class="num">100</span>}
+<span class="cm"># {"apple":30, "mango":80}</span>
+<span class="var">squared</span>  <span class="op">=</span> {x: x<span class="op">**</span><span class="num">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num">5</span>)}</div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">Merge Dicts  |  and  |=  (3.9+)</div>
+      <div class="fn-use">| returns new merged dict; |= merges in-place. Clean alternative to .update() in modern Python.</div>
+      <div class="fn-code"><span class="var">defaults</span> <span class="op">=</span> {<span class="str">"theme"</span>: <span class="str">"dark"</span>, <span class="str">"lang"</span>: <span class="str">"en"</span>}
+<span class="var">user_pref</span> <span class="op">=</span> {<span class="str">"lang"</span>: <span class="str">"te"</span>}
+<span class="var">merged</span> <span class="op">=</span> <span class="var">defaults</span> <span class="op">|</span> <span class="var">user_pref</span>
+<span class="cm"># {"theme":"dark", "lang":"te"}</span></div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-name">defaultdict & Counter</div>
+      <div class="fn-use">defaultdict auto-creates missing keys; Counter counts occurrences. Both are dict subclasses in collections.</div>
+      <div class="fn-code"><span class="kw">from</span> collections <span class="kw">import</span> defaultdict, Counter
+<span class="var">dd</span> <span class="op">=</span> <span class="fn">defaultdict</span>(<span class="fn">list</span>)
+<span class="var">dd</span>[<span class="str">"x"</span>].<span class="fn">append</span>(<span class="num">1</span>)         <span class="cm"># no KeyError</span>
+<span class="var">cnt</span> <span class="op">=</span> <span class="fn">Counter</span>(<span class="str">"banana"</span>)
+<span class="cm"># Counter({'a':3,'n':2,'b':1})</span></div>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  Python Data Structures · Deep Dive Study Guide · Lists · Tuples · Sets · Dictionaries
+</footer>
+
+</div>
+</body>
+</html>
